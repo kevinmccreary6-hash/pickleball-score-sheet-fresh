@@ -388,6 +388,19 @@ try {
     await p2.waitForTimeout(700);
   });
 
+  await check("home-screen steps open on the phone being used", async () => {
+    for (const [ua, phone] of [["Mozilla/5.0 (Linux; Android 16) Chrome/140 Mobile", "android"], ["Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) Safari", "ios"]]) {
+      await p2.evaluate(v => Object.defineProperty(navigator, "userAgent", { value: v, configurable: true }), ua);
+      await p2.click("#addHomeBtn");
+      assert.equal(await p2.locator(".home-steps").first().getAttribute("data-phone"), phone);
+      assert.deepEqual(await p2.locator(".home-steps[open]").evaluateAll(l => l.map(d => d.dataset.phone)), [phone]);
+      if (process.env.SCREENSHOTS) await p2.screenshot({ path: join(process.env.SCREENSHOTS, `home-${phone}.png`) });
+      await p2.click("#homeHelpClose");
+      assert.ok(await p2.locator("#homeHelp").isHidden());
+    }
+    if (process.env.SCREENSHOTS) await p2.locator("footer").screenshot({ path: join(process.env.SCREENSHOTS, "footer.png") });
+  });
+
   await check("doesn't ask the server for news while the screen is off", async () => {
     let asks = 0;
     p2.on("request", q => { if (q.url().endsWith("/api/versions")) asks++; });
