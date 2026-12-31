@@ -366,6 +366,36 @@ try {
     assert.equal(await p2.getAttribute("#cwPass", "type"), "password");
   });
 
+  await check("icons load, labels are readable, and screen readers hear what's selected", async () => {
+    for (const [f, type] of [["icon.svg", "image/svg+xml"], ["icon-180.png", "image/png"], ["icon-512.png", "image/png"], ["manifest.webmanifest", "application/manifest+json"]]) {
+      const res = await fetch(SITE + "/" + f);
+      assert.equal(res.status, 200, f);
+      assert.ok(res.headers.get("content-type").startsWith(type), f + " is sent as " + res.headers.get("content-type"));
+    }
+    const tiny = [];
+    for (const t of ["setup", "scores", "roster", "saved"]) {
+      await openPhone(A, t);
+      assert.equal(await p2.locator('[role="tab"][aria-selected="true"]').getAttribute("data-tab"), t);
+      tiny.push(...await p2.evaluate(() => [...document.querySelectorAll("#teamWorkspace *")].filter(e => e.offsetParent && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).map(e => e.className + ": " + e.textContent.trim().slice(0, 30))));
+    }
+    assert.deepEqual([...new Set(tiny)], []);
+    await openPhone(A, "roster");
+    const cell = p2.locator('.avail-btn[data-p="0"][data-w="2"]'), label = await cell.getAttribute("aria-label");
+    await cell.click();
+    assert.match(await cell.getAttribute("aria-label"), /: (Yes|No|Maybe|not set)$/);
+    assert.notEqual(await cell.getAttribute("aria-label"), label);
+    assert.ok(await cell.evaluate(e => e === document.activeElement), "the place in the grid was lost");
+    await p2.waitForTimeout(700);
+  });
+
+  await check("doesn't ask the server for news while the screen is off", async () => {
+    let asks = 0;
+    p2.on("request", q => { if (q.url().endsWith("/api/versions")) asks++; });
+    const look = async hidden => { asks = 0; await p2.evaluate(h => { Object.defineProperty(document, "hidden", { value: h, configurable: true }); window.dispatchEvent(new Event("focus")); }, hidden); await p2.waitForTimeout(400); return asks; };
+    assert.equal(await look(true), 0);
+    assert.equal(await look(false), 1);
+  });
+
   await check("the page has no script errors", () => assert.deepEqual(errors, []));
   if (process.env.SCREENSHOTS) { await openPhone(A, "setup"); await shots(p2, process.env.SCREENSHOTS, () => openPhone(A, "roster")); }
   if (process.env.SCREENSHOT) { await page.goto(SITE + "/#"); await page.reload(); await page.locator(".team-card").first().waitFor(); await page.screenshot({ path: process.env.SCREENSHOT }); }

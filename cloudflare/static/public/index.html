@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cypress Woods Pickleball · Match Score Sheet</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#155b43">
+<meta name="apple-mobile-web-app-title" content="Pickleball">
 <style>
 :root{
   --green:#155b43;
@@ -25,7 +30,7 @@ html,body{max-width:100%;overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
 
 /* Header */
-header{background:var(--green);color:#fff;padding:max(14px,env(safe-area-inset-top)) max(16px,calc((100% - 1140px)/2)) 14px}
+header{background:var(--green);color:#fff;padding:max(14px,env(safe-area-inset-top)) max(16px,calc((100% - 1140px)/2),env(safe-area-inset-right)) 14px max(16px,calc((100% - 1140px)/2),env(safe-area-inset-left))}
 .header-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .header-left{min-width:0;flex:1 1 260px}
 header h1{margin:0;font-size:clamp(18px,4.2vw,24px);letter-spacing:.01em;line-height:1.2}
@@ -35,13 +40,14 @@ header p{margin:4px 0 0;color:#dcebe4;font-size:13px}
 .header-btn{background:#fff;color:var(--green);border:0;border-radius:10px;padding:8px 13px;min-height:40px;font:700 13px inherit;cursor:pointer;touch-action:manipulation}
 .header-btn:hover{background:#f0f6f3}
 
-main{max-width:1140px;margin:14px auto;padding:0 max(12px,env(safe-area-inset-left)) max(44px,env(safe-area-inset-bottom))}
+main{max-width:1140px;margin:14px auto;padding:0 max(12px,env(safe-area-inset-right)) max(44px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 button{border:0;border-radius:10px;padding:11px 14px;min-height:46px;font:600 14px inherit;cursor:pointer;background:var(--green);color:#fff;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button.secondary{background:#fff;color:var(--green);border:1px solid var(--line)}
 button.danger{background:#fff;color:var(--red);border:1px solid #e7c9c7}
 button.small{min-height:38px;padding:6px 11px;font-size:13px}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9dc8b2;outline-offset:1px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #1f7fd1;outline-offset:2px}
+header button:focus-visible{outline-color:#ffd84d}
 .status{margin-left:auto;color:var(--muted);font-size:13px}
 
 .title-row{display:flex;align-items:baseline;gap:4px 12px;margin-bottom:10px}
@@ -62,7 +68,6 @@ input.dup{border:2px solid var(--red);background:var(--red-bg)}
 .panel h2{margin:0 0 10px;font-size:19px}
 .panel h3{margin:18px 0 9px;font-size:15px;color:var(--green)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 label{display:block;font-weight:650;font-size:13px;color:#425149;margin-bottom:5px}
 input,select,textarea{width:100%;min-width:0;border:1px solid #cbd7cf;border-radius:9px;padding:11px 12px;min-height:46px;font-family:inherit;font-size:16px;line-height:1.3;color:var(--ink);background:#fff}
 textarea{min-height:80px;resize:vertical}
@@ -77,7 +82,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .team-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fcfdfd;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 8px rgba(21,91,67,0.04)}
 .team-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.team-card-club{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:750;color:var(--muted)}
+.team-card-club{font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:750;color:var(--muted)}
 .team-card-name{margin:2px 0 4px;font-size:19px;font-weight:800;color:var(--ink)}
 .team-badges{display:flex;gap:6px;flex-wrap:wrap}
 .badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--green2);color:var(--green);border:1px solid #c5ded1}
@@ -100,19 +105,19 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .roundhead{background:var(--green2);padding:10px 13px;font-weight:750;font-size:15px;color:var(--green);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .round-team-badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .round-team-badge{background:#fff;border:1px solid var(--line);border-radius:7px;padding:3px 9px;font-size:12px;font-weight:700;color:var(--ink)}
-.round-team-badge span{color:var(--muted);font-weight:600;margin-right:4px;text-transform:uppercase;font-size:10px;letter-spacing:.03em}
+.round-team-badge span{color:var(--muted);font-weight:600;margin-right:4px;text-transform:uppercase;font-size:12px;letter-spacing:.03em}
 .match{display:grid;grid-template-columns:minmax(220px,1.65fr) repeat(2,minmax(112px,.82fr)) minmax(88px,.6fr) minmax(88px,.6fr);gap:8px;align-items:center;padding:11px 13px;border-top:1px solid var(--line)}
 .match:first-of-type{border-top:0}
-.matchhead{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;background:#fbfcfb;align-items:end}
+.matchhead{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;background:#fbfcfb;align-items:end}
 .gamehead{text-align:center}
 .gamehead-title{margin-bottom:4px}
-.sublabels{display:flex;gap:4px;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
+.sublabels{display:flex;gap:4px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:-.01em}
 .sublabels span{width:50%;text-align:center}
 
 .teams{display:flex;align-items:center;gap:12px;font-weight:650;font-size:14.5px;overflow-wrap:anywhere}
 .teams .vs-stack{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;line-height:1.15}
 .teams .vs-stack .code{font-weight:800;color:var(--green);font-size:13.5px}
-.teams .vs-stack .vs-word{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:1px 0}
+.teams .vs-stack .vs-word{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:1px 0}
 .teams .vs-names{display:flex;flex-direction:column;justify-content:center;gap:4px;font-weight:500;font-size:13px;color:var(--ink);line-height:1.3;border-left:2px solid var(--line);padding-left:10px}
 .teams .vs-names span:last-child{color:var(--muted)}
 
@@ -120,7 +125,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .scorebox{text-align:center}
 .scorebox input{text-align:center;font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;transition:background .15s,border-color .15s,color .15s}
 .scorebox input.score-invalid{border:2px solid var(--red)!important;background:var(--red-bg)!important;color:var(--red)!important}
-.score-err-msg{display:none;color:var(--red);font-size:11px;font-weight:700;margin-top:3px}
+.score-err-msg{display:none;color:var(--red);font-size:12px;font-weight:700;margin-top:3px}
 .scorebox.has-error .score-err-msg{display:block}
 .scorepair{display:flex;gap:6px}
 .scorepair input{min-width:0;flex:1 1 0;padding:10px 4px;min-height:48px}
@@ -135,8 +140,6 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .player-card-contact{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.35;word-break:break-word}
 .player-card-actions{display:flex;gap:6px;flex-direction:column;flex-shrink:0}
 .player-card-actions button{min-height:38px;padding:6px 12px;font-size:13px}
-.add-player-cta-row{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
-.add-player-cta-row button{min-height:48px;padding:12px 18px;font-size:15px;font-weight:750}
 .sex-toggle-group{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sex-toggle-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--muted);font-weight:750;font-size:15px;cursor:pointer;touch-action:manipulation;transition:background .12s,border-color .12s,color .12s}
 .sex-toggle-btn .chk{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:2px solid #cbd7cf;font-size:12px;line-height:1;color:transparent;background:#fff}
@@ -145,7 +148,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .active-toggle-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 14px;border-radius:10px;border:2px solid var(--green);background:var(--green2);color:var(--green);font-weight:750;font-size:14px;cursor:pointer;touch-action:manipulation;width:100%}
 .active-toggle-btn.inactive{border-color:var(--line);background:#f0f3f1;color:var(--muted)}
 .badge.inactive{background:#f0f3f1;color:var(--muted);border-color:var(--line)}
-.week-loc-btn{display:inline-flex;align-items:center;justify-content:center;min-height:22px;padding:1px 6px;margin-top:4px;border-radius:5px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;width:54px}
+.week-loc-btn{display:inline-flex;align-items:center;justify-content:center;min-height:22px;padding:1px 6px;margin-top:4px;border-radius:5px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;width:54px}
 .week-loc-btn.loc-H{background:var(--green2);color:var(--green);border-color:#2d8a64}
 .week-loc-btn.loc-A{background:#e8f1f8;color:var(--blue);border-color:#7ba8cc}
 .week-loc-btn.loc-B{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-border)}
@@ -172,17 +175,17 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .player-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;-webkit-overflow-scrolling:touch;background:#fff}
 table.avail-table{width:100%;border-collapse:collapse;font-size:13.5px}
 table.avail-table th,table.avail-table td{padding:8px 6px;border-bottom:1px solid var(--line);border-right:1px solid #edf2ef;vertical-align:middle;text-align:center}
-table.avail-table th{background:#f8fbf9;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+table.avail-table th{background:#f8fbf9;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
 table.avail-table th.player-col,table.avail-table td.player-col{
   position:sticky;left:0;z-index:2;background:#fff;text-align:left;min-width:155px;max-width:190px;padding:8px 10px;border-right:2px solid var(--line)
 }
 table.avail-table th.player-col{background:#f8fbf9;z-index:3}
 table.avail-table td.player-name{font-weight:700;color:var(--ink);line-height:1.25}
-table.avail-table td.player-name span{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px}
+table.avail-table td.player-name span{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:1px}
 table.avail-table tfoot td{background:#f3f8f5;font-weight:750;color:var(--green);border-top:2px solid var(--line);border-bottom:0;font-size:12.5px}
 table.avail-table tfoot td.player-col{background:#f3f8f5}
 
-.week-label-input{width:54px;min-height:32px;padding:3px 4px;font-size:11.5px;font-weight:700;text-align:center;border-radius:6px;border:1px solid #cbd7cf;background:#fff;color:var(--green)}
+.week-label-input{width:54px;min-height:32px;padding:3px 4px;font-size:12px;font-weight:700;text-align:center;border-radius:6px;border:1px solid #cbd7cf;background:#fff;color:var(--green)}
 .avail-btn{
   width:46px;min-width:46px;height:44px;min-height:44px;padding:0;border-radius:8px;
   font-size:12px;font-weight:800;border:1px solid var(--line);background:#fff;color:var(--muted);
@@ -208,7 +211,7 @@ table.avail-table td.avail-key{text-align:left;padding:8px 10px}
 .totalitem{text-align:center}
 .totalitem span{display:block;color:var(--muted);font-size:12px}
 .statusbox{min-width:165px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12px 18px;border-radius:11px;border:2px solid var(--line);background:#f8fbf9;text-align:center}
-.statusbox span{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.statusbox span{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
 .statusbox strong{font-size:22px;font-weight:800;letter-spacing:.04em;margin-top:2px}
 .statusbox.ok{border-color:#2d8a64;background:var(--green2);color:var(--green)}
 .statusbox.ok span{color:var(--green)}
@@ -241,32 +244,32 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 8px}
 .saved-match-games strong{color:var(--green)}
 .saved-season-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .saved-stat{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#f8fbf9}
-.saved-stat span{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.saved-stat span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
 .saved-stat strong{display:block;font-size:22px;color:var(--green);margin-top:2px;font-variant-numeric:tabular-nums}
 .saved-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .saved-controls input{flex:1 1 220px;min-height:42px;padding:9px 12px;font-size:15px}
 .saved-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff;-webkit-overflow-scrolling:touch}
 table.saved-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 table.saved-table th,table.saved-table td{padding:10px 11px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
-table.saved-table th{background:#f8fbf9;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;text-align:center}
+table.saved-table th{background:#f8fbf9;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;text-align:center}
 table.saved-table th.left,table.saved-table td.left{text-align:left;white-space:normal;min-width:170px}
 table.saved-table td.center{text-align:center}
 table.saved-table td.total-col{text-align:center;font-weight:800;color:var(--green);background:#fbfdfb}
 table.saved-table tr:last-child td{border-bottom:0}
 .saved-teams-sub{display:block;font-size:12px;color:var(--muted);margin-top:2px}
-.saved-badge{display:inline-block;font-size:11px;font-weight:750;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+.saved-badge{display:inline-block;font-size:12px;font-weight:750;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
 .saved-badge.ok{background:var(--green2);color:var(--green);border:1px solid #2d8a64}
 .saved-badge.err{background:var(--red-bg);color:var(--red);border:1px solid #d26b64}
 .saved-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap}
 .saved-empty{padding:22px;text-align:center;color:var(--muted);font-size:14px}
 
 /* Modal */
-.modal-backdrop{position:fixed;left:0;right:0;top:var(--vv-top,0px);height:var(--vv-height,100%);background:rgba(15,25,20,0.52);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal-backdrop{position:fixed;left:0;right:0;top:var(--vv-top,0px);height:var(--vv-height,100%);background:rgba(15,25,20,0.52);display:flex;align-items:center;justify-content:center;padding:16px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left));z-index:100}
 .modal-card{background:#fff;border-radius:14px;border:1px solid var(--line);max-width:520px;width:100%;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.2);max-height:100%;overflow-y:auto;scroll-padding:12px 0 90px}
 .modal-card h3{margin:0 0 12px;font-size:19px;color:var(--green)}
 .modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:-20px;margin:16px -20px -20px;padding:12px 20px;background:#fff;border-top:1px solid var(--line)}
 /* Very little room, such as a sideways phone with the keyboard open */
-.short-view .modal-backdrop{padding:4px 12px}
+.short-view .modal-backdrop{padding-top:4px;padding-bottom:4px}
 .short-view .modal-card{padding-top:8px;scroll-padding:4px 0 62px}
 .short-view .modal-card h3{display:none}
 .short-view .modal-actions{padding:5px 20px}
@@ -275,7 +278,7 @@ table.saved-table tr:last-child td{border-bottom:0}
 .toast{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#17231e;color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,0.25);z-index:200;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
 
-.unsent-note{position:fixed;top:max(8px,env(safe-area-inset-top));left:12px;right:12px;margin:auto;max-width:480px;background:var(--amber-bg);color:#5f3e00;border:1px solid var(--amber-border);border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:650;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.16);z-index:90;pointer-events:none}
+.unsent-note{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));margin:auto;max-width:480px;background:var(--amber-bg);color:#5f3e00;border:1px solid var(--amber-border);border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:650;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.16);z-index:90;pointer-events:none}
 
 /* Print Sheet Styles */
 .printmeta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:2px solid #155b43;padding-bottom:8px;margin-bottom:12px;font-size:13px}
@@ -293,7 +296,6 @@ table.print-table tr:last-child td{border-bottom:0}
 @media(max-width:860px){
   .saved-detail-grid{grid-template-columns:1fr}
   .team-grid{grid-template-columns:1fr}
-  .grid-3{grid-template-columns:1fr}
   .player-list-cards{grid-template-columns:1fr}
 }
 @media(max-width:680px){
@@ -306,8 +308,8 @@ table.print-table tr:last-child td{border-bottom:0}
   .matchhead{display:none}
   .match{grid-template-columns:1fr 1fr;gap:10px;padding:13px 12px;align-items:start}
   .match .teams{grid-column:1 / -1;font-size:15px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
-  .mobile-game-label{display:block;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.05em;color:var(--green);margin-bottom:4px}
-  .mobile-side-labels{display:flex;gap:6px;font-size:10px;font-weight:650;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
+  .mobile-game-label{display:block;font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.05em;color:var(--green);margin-bottom:4px}
+  .mobile-side-labels{display:flex;gap:6px;font-size:12px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:-.02em;margin-bottom:3px}
   .mobile-side-labels span{flex:1 1 0;text-align:center}
   .scorebox input{min-height:50px;font-size:19px}
   .match .ptsHome,.match .ptsAway{display:none}
@@ -356,7 +358,8 @@ table.print-table tr:last-child td{border-bottom:0}
   .title-row{margin-bottom:6px}
   .round-team-badges{flex-wrap:nowrap;min-width:0;max-width:100%}
   .round-team-badges{gap:5px}
-  .round-team-badge{min-width:0;padding:3px 5px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .round-team-badge span{text-transform:none;letter-spacing:0;margin-right:3px}
+  .round-team-badge{min-width:0;padding:3px 5px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ha-switch-row{gap:7px;margin:10px 0 0}
   .ha-toggle button{padding:7px 10px}
   #swapHomeAwayBtn .long{display:none}
@@ -429,14 +432,14 @@ table.print-table tr:last-child td{border-bottom:0}
   <!-- Active Team Workspace -->
   <div id="teamWorkspace" class="hidden">
     <div class="tabs screen-only" role="tablist">
-      <button class="tab active" type="button" data-tab="setup" aria-label="Match &amp; Players"><span class="long">1 · Match &amp; Players</span><span class="short">Match</span></button>
-      <button class="tab" type="button" data-tab="scores" aria-label="Scores &amp; Results"><span class="long">2 · Scores &amp; Results</span><span class="short">Scores</span></button>
-      <button class="tab" type="button" data-tab="roster" aria-label="Team &amp; Availability"><span class="long">3 · Team &amp; Availability</span><span class="short">Team</span></button>
-      <button class="tab" type="button" data-tab="saved" aria-label="Saved Matches"><span class="long">4 · Saved Matches</span><span class="short">Saved</span></button>
+      <button class="tab active" type="button" role="tab" id="tab-setup" aria-controls="setupPanel" aria-selected="true" data-tab="setup" aria-label="Match &amp; Players"><span class="long">1 · Match &amp; Players</span><span class="short">Match</span></button>
+      <button class="tab" type="button" role="tab" id="tab-scores" aria-controls="scoresPanel" aria-selected="false" data-tab="scores" aria-label="Scores &amp; Results"><span class="long">2 · Scores &amp; Results</span><span class="short">Scores</span></button>
+      <button class="tab" type="button" role="tab" id="tab-roster" aria-controls="rosterPanel" aria-selected="false" data-tab="roster" aria-label="Team &amp; Availability"><span class="long">3 · Team &amp; Availability</span><span class="short">Team</span></button>
+      <button class="tab" type="button" role="tab" id="tab-saved" aria-controls="savedPanel" aria-selected="false" data-tab="saved" aria-label="Saved Matches"><span class="long">4 · Saved Matches</span><span class="short">Saved</span></button>
     </div>
 
     <!-- Tab 1: Setup -->
-    <section id="setupPanel" class="panel">
+    <section id="setupPanel" class="panel" role="tabpanel" aria-labelledby="tab-setup">
       <div class="toolbar">
         <button id="toScores" type="button">Update Score Sheet →</button>
         <button id="clearSetupBtn" type="button" class="danger">Clear sheet</button>
@@ -466,7 +469,7 @@ table.print-table tr:last-child td{border-bottom:0}
     </section>
 
     <!-- Tab 2: Scores -->
-    <section id="scoresPanel" class="panel hidden">
+    <section id="scoresPanel" class="panel hidden" role="tabpanel" aria-labelledby="tab-scores">
       <div class="toolbar">
         <button id="printBtn" type="button">Print score sheet</button>
         <button id="saveBtn" type="button" class="secondary">Save match</button>
@@ -493,7 +496,7 @@ table.print-table tr:last-child td{border-bottom:0}
     </section>
 
     <!-- Tab 3: Team & Availability (Combined) -->
-    <section id="rosterPanel" class="panel hidden">
+    <section id="rosterPanel" class="panel hidden" role="tabpanel" aria-labelledby="tab-roster">
       <div class="subtab-bar" id="teamSubTabs">
         <button type="button" class="active" data-subtab="availability">Schedule / Availability</button>
         <button type="button" class="secondary" data-subtab="players">Player Details</button>
@@ -524,9 +527,7 @@ table.print-table tr:last-child td{border-bottom:0}
         </div>
         <div class="player-table-wrap">
           <table class="avail-table">
-            <thead id="availHead">
-              <tr id="availHeadRow"></tr>
-            </thead>
+            <thead id="availHead"></thead>
             <tbody id="rosterBody"></tbody>
             <tfoot>
               <tr id="availFootRow"></tr>
@@ -596,7 +597,7 @@ table.print-table tr:last-child td{border-bottom:0}
     </section>
 
     <!-- Tab 4: Saved Matches -->
-    <section id="savedPanel" class="panel hidden">
+    <section id="savedPanel" class="panel hidden" role="tabpanel" aria-labelledby="tab-saved">
       <h2>Saved Matches — <span id="savedTeamHeading"></span></h2>
       <div class="saved-season-summary">
         <div class="saved-stat"><span>Saved Matches</span><strong id="savedCountVal">0</strong></div>
@@ -1035,7 +1036,7 @@ const CW = (() => {
 
   /* ---- Picking up other people's changes ---- */
   async function poll() {
-    if (!started || busy() || poll.running) return;
+    if (!started || document.hidden || busy() || poll.running) return;
     poll.running = true;
     try {
       const r = await call("/api/versions");
@@ -1214,8 +1215,8 @@ function fullName(p){ return [p.first,p.last].filter(Boolean).join(" ").trim(); 
 function pairIndex(code){ return Number(String(code).replace(/\D/g,"")); }
 function gamePoint(a,b){ return a!==null && b!==null && Number.isFinite(a) && Number.isFinite(b) && a>=11 && a>b ? 1 : 0; }
 
-/* ---- Seed Default Club Data ---- */
-function seedInitialDataIfEmpty(){
+/* ---- Teams ---- */
+function readTeams(){
   const raw = safeGet(TEAMS_KEY);
   if(raw){
     try{
@@ -1224,27 +1225,12 @@ function seedInitialDataIfEmpty(){
     }catch{}
   }
   return [];
-  const backup = window.CW_DEFAULT_BACKUP;
-  if(!backup || !Array.isArray(backup.teams) || !backup.data){
-    throw new Error("Built-in club data is unavailable or invalid.");
-  }
-  const starterTeams = cloneData(backup.teams);
-  safeSet(TEAMS_KEY, JSON.stringify(starterTeams));
-  starterTeams.forEach(team=>{
-    const data = backup.data[team.id] || {};
-    if(data.draft) safeSet(draftKey(team.id), JSON.stringify(data.draft));
-    if(Array.isArray(data.roster)) safeSet(rosterKey(team.id), JSON.stringify(data.roster));
-    if(Array.isArray(data.weeks)) safeSet(weeksKey(team.id), JSON.stringify(data.weeks));
-    if(Array.isArray(data.weekLocs)) safeSet(weekLocsKey(team.id), JSON.stringify(data.weekLocs));
-    if(Array.isArray(data.archive)) safeSet(archiveKey(team.id), JSON.stringify(data.archive));
-  });
-  return starterTeams;
 }
 
 /* ---- App State ---- */
 let weekLabels = cloneData(DEFAULT_WEEKS);
 let weekLocs = Array(DEFAULT_WEEKS.length).fill("");
-let teams = seedInitialDataIfEmpty();
+let teams = readTeams();
 let activeTeamId = null;
 let state = null;
 let roster = [];
@@ -1486,6 +1472,7 @@ function setPlayerModalSex(val){
   $("pmSex").value = sex;
   document.querySelectorAll("#pmSexToggleGroup .sex-toggle-btn").forEach(btn=>{
     btn.classList.toggle("active", btn.dataset.sex === sex);
+    btn.setAttribute("aria-pressed", btn.dataset.sex === sex);
   });
 }
 function setPlayerModalActive(isActive){
@@ -1571,7 +1558,7 @@ function matchupRows(){
   let n = 0;
   return rotations.map((round,r)=>`<div class="round"><div class="roundhead"><span>Round ${r+1}</span><div class="round-team-badges"><div class="round-team-badge"><span>Home</span>${esc(state.homeTeam||"Home Team")}</div><div class="round-team-badge"><span>Visitor</span>${esc(state.awayTeam||"Visitor Team")}</div></div></div><div class="match matchhead"><div>Match / players</div><div class="gamehead"><div class="gamehead-title">Game 1</div><div class="sublabels"><span>Home</span><span>Visitor</span></div></div><div class="gamehead"><div class="gamehead-title">Game 2</div><div class="sublabels"><span>Home</span><span>Visitor</span></div></div><div class="ptsHome">Home pts</div><div class="ptsAway">Visitor pts</div></div>${round.map(([h,a])=>{
     const hi=pairIndex(h),ai=pairIndex(a),idx=n++;
-    return `<div class="match"><div class="teams"><div class="vs-stack"><span class="code">${h}</span><span class="vs-word">vs</span><span class="code">${a}</span></div><div class="vs-names"><span>${esc(playerName("home",hi))}</span><span>${esc(playerName("away",ai))}</span></div></div>${[0,1].map(g=>`<div class="scorebox"><span class="mobile-game-label">Game ${g+1}</span><div class="mobile-side-labels"><span>Home</span><span>Visitor</span></div><div class="scorepair"><input type="number" min="0" max="11" step="1" inputmode="numeric" pattern="[0-9]*" data-match="${idx}" data-game="${g}" data-side="0"><input type="number" min="0" max="11" step="1" inputmode="numeric" pattern="[0-9]*" data-match="${idx}" data-game="${g}" data-side="1"></div><div class="score-err-msg">Max score is 11</div></div>`).join("")}<div class="points ptsHome" id="hp${idx}">0</div><div class="points ptsAway" id="ap${idx}">0</div></div>`;
+    return `<div class="match"><div class="teams"><div class="vs-stack"><span class="code">${h}</span><span class="vs-word">vs</span><span class="code">${a}</span></div><div class="vs-names"><span>${esc(playerName("home",hi))}</span><span>${esc(playerName("away",ai))}</span></div></div>${[0,1].map(g=>`<div class="scorebox"><span class="mobile-game-label">Game ${g+1}</span><div class="mobile-side-labels"><span>Home</span><span>Visitor</span></div><div class="scorepair"><input type="number" min="0" max="11" step="1" inputmode="numeric" pattern="[0-9]*" data-match="${idx}" data-game="${g}" data-side="0" aria-label="${h} vs ${a}, game ${g+1}, home score"><input type="number" min="0" max="11" step="1" inputmode="numeric" pattern="[0-9]*" data-match="${idx}" data-game="${g}" data-side="1" aria-label="${h} vs ${a}, game ${g+1}, visitor score"></div><div class="score-err-msg">Max score is 11</div></div>`).join("")}<div class="points ptsHome" id="hp${idx}">0</div><div class="points ptsAway" id="ap${idx}">0</div></div>`;
   }).join("")}</div>`).join("");
 }
 function updateInputErrorState(inp){
@@ -1739,7 +1726,7 @@ function renderRoster(){
       `<tr><th class="player-col">Game</th>` +
       weekLabels.map((_,i)=>{
         const loc = weekLocs[i] || "";
-        return `<th><button type="button" class="week-loc-btn ${loc?`loc-${loc}`:""}" data-week-loc="${i}" title="Tap to cycle Home / Away / Bye">${WEEK_LOC_LABELS[loc]||"—"}</button></th>`;
+        return `<th><button type="button" class="week-loc-btn ${loc?`loc-${loc}`:""}" data-week-loc="${i}" aria-label="${esc(weekLabels[i])} game: ${loc?WEEK_LOC_LABELS[loc]:"not set"}" title="Tap to cycle Home / Away / Bye">${WEEK_LOC_LABELS[loc]||"—"}</button></th>`;
       }).join("") +
       `</tr>`;
 
@@ -1760,6 +1747,7 @@ function renderRoster(){
         weekLocs[idx] = next;
         saveWeeks();
         renderRoster();
+        thead.querySelector(`[data-week-loc="${idx}"]`)?.focus({preventScroll:true});
       });
     });
   }
@@ -1791,7 +1779,7 @@ function renderRoster(){
     const contactLine = [p.sex, p.cell ? formatPhone(p.cell) : "", p.email || ""].filter(Boolean).join(" · ");
     return `<tr>
       <td class="player-col player-name">${esc(fullName(p))}<span>${esc(contactLine)}</span></td>
-      ${visibleAvail.map((v,wIdx)=>`<td><button type="button" class="avail-btn ${availClass(v)}" data-p="${rIdx}" data-w="${wIdx}" aria-label="${esc(fullName(p))} ${esc(weekLabels[wIdx])} availability">${availLabel(v)}</button></td>`).join("")}
+      ${visibleAvail.map((v,wIdx)=>`<td><button type="button" class="avail-btn ${availClass(v)}" data-p="${rIdx}" data-w="${wIdx}" aria-label="${esc(fullName(p))} ${esc(weekLabels[wIdx])}: ${{Y:"Yes",N:"No",M:"Maybe"}[v]||"not set"}">${availLabel(v)}</button></td>`).join("")}
       <td class="sum-col"><span class="sum-y">${yCount}</span> / <span class="sum-n">${nCount}</span> / <span class="sum-m">${mCount}</span></td>
       <td><input type="text" class="notes-input" data-note-p="${rIdx}" value="${esc(p.notes||"")}" placeholder="Injury, travel..."></td>
       <td style="white-space:nowrap"><button type="button" class="secondary small" data-edit-p="${rIdx}">Edit</button> <button type="button" class="danger small" data-remove="${rIdx}">Remove</button></td>
@@ -1805,7 +1793,7 @@ function renderRoster(){
       const totalY = roster.reduce((acc,p)=>acc + (p.avail[wIdx]==="Y" ? 1 : 0), 0);
       return `<td>${totalY}</td>`;
     }).join("") +
-    `<td colspan="3" style="text-align:left;padding-left:10px;color:var(--muted);font-weight:600;font-size:11.5px">${roster.length} player${roster.length===1?"":"s"}</td>`;
+    `<td colspan="3" style="text-align:left;padding-left:10px;color:var(--muted);font-weight:600;font-size:12px">${roster.length} player${roster.length===1?"":"s"}</td>`;
 
   // Wire availability tap cycle
   body.querySelectorAll(".avail-btn").forEach(btn=>{
@@ -1816,6 +1804,7 @@ function renderRoster(){
       roster[pIdx].avail[wIdx] = next;
       saveRoster();
       renderRoster();
+      body.querySelector(`[data-p="${pIdx}"][data-w="${wIdx}"]`)?.focus({preventScroll:true}); // redrawn, so keep the place
     });
   });
 
@@ -1986,6 +1975,7 @@ function showTeamSubTab(sub){
   document.querySelectorAll("#teamSubTabs button").forEach(btn=>{
     const active = btn.dataset.subtab === sub;
     btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active);
     btn.classList.toggle("secondary", !active);
   });
   if(sub==="team") loadProfileForm();
@@ -1996,7 +1986,11 @@ function showTab(which){
   $("scoresPanel").classList.toggle("hidden",which!=="scores");
   $("rosterPanel").classList.toggle("hidden",!isTeamArea);
   $("savedPanel").classList.toggle("hidden",which!=="saved");
-  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active", b.dataset.tab === (isTeamArea ? "roster" : which)));
+  document.querySelectorAll(".tab").forEach(b=>{
+    const on = b.dataset.tab === (isTeamArea ? "roster" : which);
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", on);
+  });
   if(which==="saved") renderSavedMatches();
   if(which==="roster"){ renderRoster(); showTeamSubTab("availability"); }
   if(which==="profile"){ renderRoster(); loadProfileForm(); showTeamSubTab("team"); }
@@ -2004,7 +1998,11 @@ function showTab(which){
 }
 function initFields(){
   ["matchDate","level","homeTeam","awayTeam"].forEach(id=>$(id).value=state[id]||"");
-  document.querySelectorAll("#homeAwaySwitch button").forEach(b=>b.classList.toggle("active",b.dataset.role===(state.role||"home")));
+  document.querySelectorAll("#homeAwaySwitch button").forEach(b=>{
+    const on = b.dataset.role===(state.role||"home");
+    b.classList.toggle("active",on);
+    b.setAttribute("aria-pressed",on);
+  });
   buildPairs("home",state.home);
   buildPairs("away",state.away);
 }
@@ -2194,8 +2192,7 @@ $("saveBtn").addEventListener("click",()=>{saveCurrentMatchSnapshot();});
 $("savedSearch").addEventListener("input",renderSavedMatches);
 
 document.querySelectorAll("#homeAwaySwitch button").forEach(btn=>btn.addEventListener("click",()=>{
-  document.querySelectorAll("#homeAwaySwitch button").forEach(b=>b.classList.remove("active"));
-  btn.classList.add("active");
+  document.querySelectorAll("#homeAwaySwitch button").forEach(b=>{ b.classList.toggle("active",b===btn); b.setAttribute("aria-pressed",b===btn); });
   state.role = btn.dataset.role;
   buildPairs("home",state.home);
   buildPairs("away",state.away);
