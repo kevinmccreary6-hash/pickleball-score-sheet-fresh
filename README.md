@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://cypresswoodspickleball.kevinmccreary6.workers.dev"><b>🎾 Open the app</b></a> &nbsp;·&nbsp;
+  <a href="#-how-it-works"><b>📖 How it works</b></a> &nbsp;·&nbsp;
   <a href="#connect-your-ai-helper"><b>🔌 Connect your AI</b></a> &nbsp;·&nbsp;
   <a href="#-change-something"><b>🪄 Change something</b></a> &nbsp;·&nbsp;
   <a href="https://cypresswoodspickleball-preview.kevinmccreary6.workers.dev"><b>🧪 Open the preview</b></a> &nbsp;·&nbsp;
@@ -22,22 +23,85 @@ The app our pickleball teams use to see who can play each week, set the pairs, k
 
 <p align="center"><sub>The players in these pictures are made up.</sub></p>
 
-## 🪄 Change something
+**Two extras, at the very bottom of the app:**
 
-You don't need to write code. Tell an AI helper what you want in plain words, try the result on a practice copy, and press **Merge** if you like it.
+| Add to home screen | Share an idea |
+|:---:|:---:|
+| <img src="docs/images/home-screen.png" width="200" alt="Steps for putting the app on an iPhone or Android home screen"> | <img src="docs/images/ideas.png" width="200" alt="The box for sharing an idea, with the list of ideas so far"> |
+| Short steps for putting the app on an iPhone or Android phone, so it opens with one tap. | Anyone can suggest an improvement. Type the idea and your name, and it joins a list that everyone with the club passcode can see. |
+
+Sharing an idea doesn't send anyone an alert, so look at the list now and then. A good one can go straight to your AI helper.
+
+## 📖 How it works
+
+New to GitHub? Start here. It takes about three minutes, and the rest of the page will make sense afterwards.
+
+### The big idea
+
+The app is made of files, and this page is where the official copy of those files lives. **You never experiment on the official copy.** You try a change on a separate copy, check it, and only then make it official. The club's site follows the official copy by itself.
+
+Two services do the work:
+
+- **GitHub** (this site) keeps the files and remembers every change ever made.
+- **Cloudflare** runs the site the club opens, and keeps the players and scores. It gets the app's files from GitHub automatically, so you don't need to do anything there.
+
+### From idea to live site
 
 ```mermaid
-flowchart LR
-    A["💬 Say what<br/>you want"] --> B["🤖 AI makes a<br/>pull request"]
-    B --> C["🧪 Try it on<br/>the preview"]
-    C -->|"Not quite"| A
-    C -->|"Love it"| D["✅ Merge, and<br/>it's live"]
+flowchart TD
+    A["💬 You describe a change<br/>to your AI helper"] --> B
+    subgraph safe ["🔒 SAFE: the club sees nothing yet"]
+        B["🌿 BRANCH<br/>The AI edits a separate copy"] --> C["📬 PULL REQUEST<br/>It asks: can this become official?"]
+        C --> D["🤖 CHECKS<br/>A robot tests the app"]
+        D --> E["🧪 PREVIEW<br/>You try it on your phone"]
+        E -->|"Not quite right"| B
+    end
+    E -->|"Looks good"| F
+    subgraph live ["🎾 LIVE: the club gets it"]
+        F["✅ MERGE<br/>You press the button"] --> G["⭐ MAIN<br/>The official copy is updated"]
+        G --> H["🚀 PUBLISH<br/>The live site updates by itself"]
+    end
+    style safe fill:#e9f3ee,stroke:#155b43,color:#17231e
+    style live fill:#fff4d9,stroke:#8a5a00,color:#17231e
 ```
 
-A **pull request** is a suggested change, waiting for your yes. Nothing reaches the club until it's merged.
+**Merge is the only big button.** Before you press it, nothing you or the AI does in a pull request can affect the club. After you press it, the live site changes within minutes.
+
+### The words, and why each step is there
+
+| Word | What it means | Why it's there |
+|---|---|---|
+| **Repository** ("repo") | The project's folder, with its whole history. You're looking at it. | One place for everything, so nobody wonders which file is newest. |
+| **Main** | The official copy of the files. | The live site always matches it. |
+| **Branch** | A separate copy for trying one change. | If it goes wrong, the official copy is untouched. |
+| **Commit** | A saved step, with a note saying what changed. | You can see who changed what, and go back. |
+| **Pull request** ("PR") | A request to add a branch's changes to main. It has its own page, with the changes and a place to talk about them. | You get to look before you say yes. |
+| **Checks** | Automatic tests. A robot signs in, adds a player, enters scores and makes sure nothing is lost. Green means they passed, red means something broke. | They catch mistakes you might not notice. |
+| **Preview** | A practice site with the change on it and made-up players. | You try the real thing without risking the club's lists. |
+| **Merge** | Your yes. The branch's changes become part of main. | Nothing goes live until a person decides. |
+| **Publish** (or "deploy") | Copying main to the live site. It starts by itself after a merge. | Nobody has to upload files. |
+| **Revert** | A new change that undoes an old one. | Every merge has a way back. |
+
+### What goes live, and when
+
+| If you… | Does the club's site change? |
+|---|---|
+| Ask an AI for a change, or open a pull request | **No.** It only shows on the preview. |
+| Close a pull request without merging it | **No.** The change is dropped. |
+| Merge a change to the app | **Yes**, within minutes. |
+| Edit an app file on GitHub and commit it straight to `main` | **Yes**, within minutes, and **nobody gets to try it on the preview first**. Choose the pull request option instead. |
+| Merge a change to this page or other notes | **No.** They aren't part of the app. |
+
+If the checks fail after a merge, the site stays as it was. Ask your AI helper to look at the failed check.
+
+**Players, scores and saved matches aren't in GitHub.** They're in a private database on Cloudflare. Merging or undoing a change swaps the app around them, like changing the scoreboard and not the score.
+
+## 🪄 Change something
+
+You don't need to write code. Tell an AI helper what you want in plain words, try it on the preview, and press **Merge** if you like it.
 
 > [!IMPORTANT]
-> **Please don't upload files to Cloudflare any more.** The live site now updates itself from this page. An uploaded copy could undo newer fixes, and the next merge would replace it anyway.
+> **Please don't upload files to Cloudflare any more.** The live site now updates itself from GitHub. An uploaded copy could undo newer fixes, and the next merge would replace it anyway.
 
 ### Connect your AI helper
 
@@ -119,7 +183,7 @@ Copilot Code is new and still reaching people. It needs Microsoft 365 Premium or
 
 1. Open [the app's page in the editor](https://github.com/kevinmccreary6-hash/pickleball-score-sheet-fresh/edit/main/cloudflare/static/public/index.html). The whole app is in this one file.
 2. Make your edit and press **Commit changes**.
-3. Choose **Create a new branch and start a pull request**. The other choice goes straight to the live site.
+3. Choose **Create a new branch and start a pull request**. The other choice, committing directly to `main`, goes live without a preview.
 
 Change only the bit you need. Pasting in a whole older copy would undo newer fixes.
 
@@ -153,15 +217,19 @@ Copy one into your helper, or press the link to open it in Claude with everythin
 | 📊 Season stats | On the Saved screen, show each player's games played and games won this season. | [Start in Claude](https://claude.ai/code?prompt=On%20the%20Saved%20screen%2C%20show%20each%20player%27s%20games%20played%20and%20games%20won%20this%20season.%20Read%20CLAUDE.md%20first.%20Open%20a%20pull%20request%2C%20then%20tell%20me%20what%20to%20try%20on%20the%20preview.%20Don%27t%20merge%20it.&repositories=kevinmccreary6-hash/pickleball-score-sheet-fresh) |
 | 🎨 A small tweak | Make the team names bigger on the first screen. | [Start in Claude](https://claude.ai/code?prompt=Make%20the%20team%20names%20bigger%20on%20the%20first%20screen.%20Read%20CLAUDE.md%20first.%20Open%20a%20pull%20request%2C%20then%20tell%20me%20what%20to%20try%20on%20the%20preview.%20Don%27t%20merge%20it.&repositories=kevinmccreary6-hash/pickleball-score-sheet-fresh) |
 
-Not ready to build it? [Write the idea down](https://github.com/kevinmccreary6-hash/pickleball-score-sheet-fresh/issues/new?template=idea.yml) and come back to it.
+Not ready to build it? Save it under **Share an idea** at the bottom of the app, or [write it down on GitHub](https://github.com/kevinmccreary6-hash/pickleball-score-sheet-fresh/issues/new?template=idea.yml), where it's called an **issue**.
 
 **Good requests** name the screen, say what you want to see, and mention your phone if it looks wrong there.
 
 ## ⏪ Undo a change
 
+**Not merged yet?** There's nothing to undo. Press **Close pull request** at the bottom of its page.
+
+**Already merged?** You **revert** it, which makes a new pull request that does the opposite:
+
 1. Open the [list of merged changes](https://github.com/kevinmccreary6-hash/pickleball-score-sheet-fresh/pulls?q=is%3Apr+is%3Amerged) and choose the one you don't want.
 2. Press **Revert** near the bottom, then **Create pull request**.
-3. Merge that one. The app goes back within minutes.
+3. Merge that one. If the change was to the app, the live site goes back within minutes.
 
 Undoing a change to the app doesn't remove players, scores or saved matches.
 
