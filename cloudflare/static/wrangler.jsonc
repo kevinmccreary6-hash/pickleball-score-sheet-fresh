@@ -1,0 +1,14 @@
+{
+  // Holds the page that the live site (../api) serves. Do not delete this Worker.
+  // Mirrors the settings in Cloudflare as of 2026-12-31.
+  "name": "cypresswoodspickleball-static",
+  "account_id": "41a575be33a951ef903757cd422df34e",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}
