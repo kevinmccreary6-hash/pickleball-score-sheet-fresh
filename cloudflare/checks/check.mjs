@@ -366,6 +366,88 @@ try {
     assert.equal(await p2.getAttribute("#cwPass", "type"), "password");
   });
 
+  await check("icons load, labels are readable, and screen readers hear what's selected", async () => {
+    for (const [f, type] of [["icon.svg", "image/svg+xml"], ["icon-180.png", "image/png"], ["icon-512.png", "image/png"], ["manifest.webmanifest", "application/manifest+json"]]) {
+      const res = await fetch(SITE + "/" + f);
+      assert.equal(res.status, 200, f);
+      assert.ok(res.headers.get("content-type").startsWith(type), f + " is sent as " + res.headers.get("content-type"));
+    }
+    const tiny = [];
+    for (const t of ["setup", "scores", "roster", "saved"]) {
+      await openPhone(A, t);
+      assert.equal(await p2.locator('[role="tab"][aria-selected="true"]').getAttribute("data-tab"), t);
+      tiny.push(...await p2.evaluate(() => [...document.querySelectorAll("#teamWorkspace *")].filter(e => e.offsetParent && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).map(e => e.className + ": " + e.textContent.trim().slice(0, 30))));
+    }
+    assert.deepEqual([...new Set(tiny)], []);
+    await openPhone(A, "roster");
+    const cell = p2.locator('.avail-btn[data-p="0"][data-w="2"]'), label = await cell.getAttribute("aria-label");
+    await cell.click();
+    assert.match(await cell.getAttribute("aria-label"), /: (Yes|No|Maybe|not set)$/);
+    assert.notEqual(await cell.getAttribute("aria-label"), label);
+    assert.ok(await cell.evaluate(e => e === document.activeElement), "the place in the grid was lost");
+    await p2.waitForTimeout(700);
+  });
+
+  await check("switching teams with a box selected doesn't touch the other team", async () => {
+    await open(B); await page.click('.tab[data-tab="scores"]');
+    await page.fill(box(8, 0, 1), "");
+    await page.waitForTimeout(700);
+    const old = (await saved())["cwDraft_" + A];
+    assert.notEqual(old.scores[8][0][1], null);
+    await page.focus(box(8, 0, 1));
+    await page.evaluate(id => { location.hash = "#team=" + id; }, A);
+    await page.waitForTimeout(1000);
+    assert.deepEqual((await saved())["cwDraft_" + A], old);
+  });
+
+  await check("ideas are shared, kept when two people add at once, and can be removed", async () => {
+    const others = await saved(); delete others.cwIdeas_v1;
+    await open(A); await openPhone(A, "setup");
+    const bad = '<img src=x onerror="window.hacked=1"> Court lights';
+    for (const [who, text] of [[page, bad], [p2, "Rides to away games"]]) { await who.click("#ideasBtn"); await who.fill("#ideaText", text); }
+    for (const none of ["", "  "]) { await p2.fill("#ideaName", none); await p2.click('#ideasBackdrop button[type="submit"]'); }
+    await p2.waitForTimeout(700);
+    assert.equal((await saved()).cwIdeas_v1, undefined, "an idea was added without a name");
+    await p2.fill("#ideaName", "Pat"); await page.fill("#ideaName", "Sam");
+    await Promise.all([page, p2].map(w => w.click('#ideasBackdrop button[type="submit"]')));
+    await settled("both ideas", s => s.cwIdeas_v1?.length === 2);
+    assert.deepEqual((await saved()).cwIdeas_v1.map(i => [i.text, i.name]).sort(), [[bad, "Sam"], ["Rides to away games", "Pat"]].sort());
+    await p2.click("#ideasClose");
+    await openPhone(A, "setup");
+    await p2.click("#ideasBtn");
+    assert.equal(await p2.locator(".idea").count(), 2);
+    assert.equal(await p2.locator(".idea img").count(), 0);
+    if (process.env.SCREENSHOTS) await p2.screenshot({ path: join(process.env.SCREENSHOTS, "ideas.png") });
+    await p2.locator(".idea", { hasText: "Court lights" }).locator("button").click(); // the phone says yes to questions by now
+    await settled("removed idea", s => s.cwIdeas_v1.length === 1 && s.cwIdeas_v1[0].name === "Pat");
+    await p2.fill("#ideaText", "half typed"); await p2.click("#ideasClose"); await p2.click("#ideasBtn");
+    assert.equal(await p2.inputValue("#ideaText"), "half typed");
+    await p2.click("#ideasClose"); await page.click("#ideasClose");
+    const now = await saved(); delete now.cwIdeas_v1;
+    for (const k of new Set([...Object.keys(now), ...Object.keys(others)])) assert.deepEqual(now[k], others[k], "adding ideas changed " + k);
+  });
+
+  await check("home-screen steps open on the phone being used", async () => {
+    for (const [ua, phone] of [["Mozilla/5.0 (Linux; Android 16) Chrome/140 Mobile", "android"], ["Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) Safari", "ios"]]) {
+      await p2.evaluate(v => Object.defineProperty(navigator, "userAgent", { value: v, configurable: true }), ua);
+      await p2.click("#addHomeBtn");
+      assert.equal(await p2.locator(".home-steps").first().getAttribute("data-phone"), phone);
+      assert.deepEqual(await p2.locator(".home-steps[open]").evaluateAll(l => l.map(d => d.dataset.phone)), [phone]);
+      if (process.env.SCREENSHOTS) await p2.screenshot({ path: join(process.env.SCREENSHOTS, `home-${phone}.png`) });
+      await p2.click("#homeHelpClose");
+      assert.ok(await p2.locator("#homeHelp").isHidden());
+    }
+    if (process.env.SCREENSHOTS) await p2.locator("footer").screenshot({ path: join(process.env.SCREENSHOTS, "footer.png") });
+  });
+
+  await check("doesn't ask the server for news while the screen is off", async () => {
+    let asks = 0;
+    p2.on("request", q => { if (q.url().endsWith("/api/versions")) asks++; });
+    const look = async hidden => { asks = 0; await p2.evaluate(h => { Object.defineProperty(document, "hidden", { value: h, configurable: true }); window.dispatchEvent(new Event("focus")); }, hidden); await p2.waitForTimeout(400); return asks; };
+    assert.equal(await look(true), 0);
+    assert.equal(await look(false), 1);
+  });
+
   await check("the page has no script errors", () => assert.deepEqual(errors, []));
   if (process.env.SCREENSHOTS) { await openPhone(A, "setup"); await shots(p2, process.env.SCREENSHOTS, () => openPhone(A, "roster")); }
   if (process.env.SCREENSHOT) { await page.goto(SITE + "/#"); await page.reload(); await page.locator(".team-card").first().waitFor(); await page.screenshot({ path: process.env.SCREENSHOT }); }
