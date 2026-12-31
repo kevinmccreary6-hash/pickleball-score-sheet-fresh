@@ -42,6 +42,7 @@ Saved keys, each holding JSON (`<id>` is the team's id):
 Scoring: a game counts for the side with 11 or more and the higher score. A full match has 18 games, so the points must total 18.
 
 ## Other files
+- `README.md`: the owner's plain-language guide. If a screen in its pictures changes, run `node docs/take-pictures.mjs` (it needs `npm ci` in `cloudflare/`, and `CHROMIUM_PATH` as above).
 - `default-data.js`: made-up starter players, used by the preview and the checks.
 - `index.html` in the root: a "we've moved" page for the old address. It is not the app.
 - `cloudflare/README.md`: publishing, preview reset and other hosting details.
