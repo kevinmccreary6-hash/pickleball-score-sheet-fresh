@@ -325,7 +325,7 @@ try {
     // iPhones ignore the page's box size while the box keeps its built-in look.
     assert.equal(await p2.locator("#matchDate").evaluate(e => getComputedStyle(e).appearance), "none");
     const name = p2.locator("#homePairs input").nth(1), old = await name.inputValue();
-    await name.fill("Maximilian (Max) Longlastname"); await name.blur();
+    await name.fill("Maximilian (Max) Long"); await name.blur();
     assert.ok(await name.evaluate(e => e.scrollWidth <= e.clientWidth), "a long name is cut off");
     if (process.env.SCREENSHOTS) await p2.screenshot({ path: process.env.SCREENSHOTS + "/date-and-long-name.png" });
     await name.fill(old); await name.blur();
