@@ -318,6 +318,20 @@ try {
     await settled("typed scores", s => JSON.stringify(s["cwDraft_" + B].scores[0].slice(0, 2)) === "[[11,8],[null,null]]");
   });
 
+  await check("phone: the date box fits its space, and long names show in full", async () => {
+    await openPhone(B, "setup");
+    const size = sel => p2.locator(sel).first().evaluate(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+    assert.deepEqual(await size("#matchDate"), await size("#level"));
+    // iPhones ignore the page's box size while the box keeps its built-in look.
+    assert.equal(await p2.locator("#matchDate").evaluate(e => getComputedStyle(e).appearance), "none");
+    const name = p2.locator("#homePairs input").nth(1), old = await name.inputValue();
+    await name.fill("Maximilian (Max) Long"); await name.blur();
+    assert.ok(await name.evaluate(e => e.scrollWidth <= e.clientWidth), "a long name is cut off");
+    if (process.env.SCREENSHOTS) await p2.screenshot({ path: process.env.SCREENSHOTS + "/date-and-long-name.png" });
+    await name.fill(old); await name.blur();
+    await p2.waitForTimeout(700);
+  });
+
   await check("picking a player twice shows a warning", async () => {
     await openPhone(B, "setup");
     assert.ok(await p2.locator("#homePairs input").first().evaluate(e => e.getBoundingClientRect().top) < 480, "the first player box is too far down");
