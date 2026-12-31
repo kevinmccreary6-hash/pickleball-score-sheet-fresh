@@ -51,7 +51,7 @@ Think of **GitHub as the workshop** and **Cloudflare as the court**. Changes are
 | The automatic checks | The club's players, scores and saved matches |
 | The **Merge** and **Revert** buttons | The club's passcode, stored scrambled |
 
-**GitHub sends the app's files to Cloudflare by itself,** at two moments: to the *preview* when a pull request changes the app, and to the *live site* after you merge. Players and scores never travel the other way, so they're never in GitHub.
+**GitHub sends the app's files to Cloudflare by itself,** at two moments: to the *preview* when a pull request changes the app, and to the *live site* after you merge. Nothing comes back the other way: the app never saves players or scores to GitHub.
 
 **You do your part in GitHub.** You normally never need to open Cloudflare.
 
@@ -63,15 +63,15 @@ Purple steps happen in GitHub. Orange steps happen in Cloudflare.
 flowchart TD
     A["💬 You describe a change<br/>to your AI helper"] --> safe
     subgraph safe ["🔒 SAFE: the club sees nothing yet"]
-        B["🌿 BRANCH · GitHub<br/>The AI edits a separate copy"] --> C["📬 PULL REQUEST · GitHub<br/>Can this become official?"]
-        C --> D["🤖 CHECKS · GitHub<br/>A robot tests the app"]
-        D -->|"sent automatically"| E["🧪 PREVIEW · Cloudflare<br/>You try it on your phone"]
+        B["🌿 BRANCH<br/>in GitHub<br/>The AI edits a separate copy"] --> C["📬 PULL REQUEST<br/>in GitHub<br/>Can this become official?"]
+        C --> D["🤖 CHECKS<br/>in GitHub<br/>A robot tests the app"]
+        D -->|"sent automatically"| E["🧪 PREVIEW<br/>in Cloudflare<br/>You try it on your phone"]
         E -->|"Not quite right"| B
     end
     safe -->|"Looks good"| live
     subgraph live ["🎾 LIVE: the club gets it"]
-        F["✅ MERGE · GitHub<br/>You press the button"] --> G["⭐ MAIN · GitHub<br/>The official copy is updated"]
-        G -->|"sent automatically"| H["🚀 LIVE SITE · Cloudflare<br/>The club has the change"]
+        F["✅ MERGE<br/>in GitHub<br/>You press the button"] --> G["⭐ MAIN<br/>in GitHub<br/>The official copy is updated"]
+        G -->|"sent automatically"| H["🚀 LIVE SITE<br/>in Cloudflare<br/>The club has the change"]
     end
     classDef github fill:#ece6fb,stroke:#6e40c9,color:#1f1235
     classDef cloudflare fill:#ffe3c7,stroke:#c2570c,color:#3b1a00
@@ -87,16 +87,16 @@ flowchart TD
 
 | Word | What it means, and why it's there |
 |---|---|
-| **Repository** ("repo")<br><sub>GitHub</sub> | The project's folder, with its whole history. You're looking at it.<br>**Why:** One place for everything, so nobody wonders which file is newest. |
-| **Main**<br><sub>GitHub</sub> | The official copy of the files.<br>**Why:** The live site always matches it. |
-| **Branch**<br><sub>GitHub</sub> | A separate copy for trying one change.<br>**Why:** If it goes wrong, the official copy is untouched. |
-| **Commit**<br><sub>GitHub</sub> | A saved step, with a note saying what changed.<br>**Why:** You can see who changed what, and go back. |
-| **Pull request** ("PR")<br><sub>GitHub</sub> | A request to add a branch's changes to main. It has its own page, with the changes and a place to talk about them.<br>**Why:** You get to look before you say yes. |
-| **Checks**<br><sub>GitHub</sub> | Automatic tests. A robot signs in, adds a player, enters scores and makes sure nothing is lost. Green means they passed, red means something broke.<br>**Why:** They catch mistakes you might not notice. |
-| **Preview**<br><sub>Cloudflare</sub> | A practice site with the change on it and made-up players.<br>**Why:** You try the real thing without risking the club's lists. |
-| **Merge**<br><sub>GitHub</sub> | Your yes. The branch's changes become part of main.<br>**Why:** Nothing goes live until a person decides. |
-| **Publish** (or "deploy")<br><sub>GitHub to Cloudflare</sub> | Copying main to the live site. It starts by itself after a merge.<br>**Why:** Nobody has to upload files. |
-| **Revert**<br><sub>GitHub</sub> | A new change that undoes an old one.<br>**Why:** Every merge has a way back. |
+| **Repository** ("repo")<br><i>GitHub</i> | The project's folder, with its whole history. You're looking at it.<br>**Why:** One place for everything, so nobody wonders which file is newest. |
+| **Main**<br><i>GitHub</i> | The official copy of the files.<br>**Why:** The live site always matches it. |
+| **Branch**<br><i>GitHub</i> | A separate copy for trying one change.<br>**Why:** If it goes wrong, the official copy is untouched. |
+| **Commit**<br><i>GitHub</i> | A saved step, with a note saying what changed.<br>**Why:** You can see who changed what, and go back. |
+| **Pull request** ("PR")<br><i>GitHub</i> | A request to add a branch's changes to main. It has its own page, with the changes and a place to talk about them.<br>**Why:** You get to look before you say yes. |
+| **Checks**<br><i>GitHub</i> | Automatic tests. A robot signs in, adds a player, enters scores and makes sure nothing is lost. Green means they passed, red means something broke.<br>**Why:** They catch mistakes you might not notice. |
+| **Preview**<br><i>Cloudflare</i> | A practice site with the change on it and made-up players.<br>**Why:** You try the real thing without risking the club's lists. |
+| **Merge**<br><i>GitHub</i> | Your yes. The branch's changes become part of main.<br>**Why:** Nothing goes live until a person decides. |
+| **Publish** (or "deploy")<br><i>GitHub to Cloudflare</i> | Copying main to the live site. It starts by itself after a merge.<br>**Why:** Nobody has to upload files. |
+| **Revert**<br><i>GitHub</i> | A new change that undoes an old one.<br>**Why:** Every merge has a way back. |
 
 ### What goes live, and when
 
