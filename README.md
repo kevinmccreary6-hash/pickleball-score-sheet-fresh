@@ -4,9 +4,9 @@
 
 <p align="center">
   <a href="https://cypresswoodspickleball.kevinmccreary6.workers.dev"><b>🎾 Open the app</b></a> &nbsp;·&nbsp;
-  <a href="#-change-something"><b>✏️ Change something</b></a> &nbsp;·&nbsp;
+  <a href="#-change-something"><b>🪄 Change something</b></a> &nbsp;·&nbsp;
   <a href="https://cypresswoodspickleball-preview.kevinmccreary6.workers.dev"><b>🧪 Open the preview</b></a> &nbsp;·&nbsp;
-  <a href="#-undo-a-change"><b>↩️ Undo a change</b></a>
+  <a href="#-undo-a-change"><b>⏪ Undo a change</b></a>
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@ The app our pickleball teams use to see who can play each week, set the pairs, k
 
 <p align="center"><sub>The players in these pictures are made up.</sub></p>
 
-## ✏️ Change something
+## 🪄 Change something
 
 You don't need to write code. Tell an AI helper what you want in plain words, try the result on a practice copy, and press **Merge** if you like it.
 
@@ -126,7 +126,7 @@ Not ready to build it? [Write the idea down](https://github.com/kevinmccreary6-h
 
 **Good requests** name the screen, say what you want to see, and mention your phone if it looks wrong there.
 
-## ↩️ Undo a change
+## ⏪ Undo a change
 
 1. Open the [list of merged changes](https://github.com/kevinmccreary6-hash/pickleball-score-sheet-fresh/pulls?q=is%3Apr+is%3Amerged) and choose the one you don't want.
 2. Press **Revert** near the bottom, then **Create pull request**.
