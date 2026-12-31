@@ -34,7 +34,7 @@ Sharing an idea doesn't send anyone an alert, so look at the list now and then. 
 
 ## 📖 How it works
 
-New to GitHub? Start here. It takes about three minutes, and the rest of the page will make sense afterwards.
+New to GitHub? Start here, and the rest of the page will make sense afterwards.
 
 ### The big idea
 
@@ -49,14 +49,14 @@ Two services do the work:
 
 ```mermaid
 flowchart TD
-    A["💬 You describe a change<br/>to your AI helper"] --> B
+    A["💬 You describe a change<br/>to your AI helper"] --> safe
     subgraph safe ["🔒 SAFE: the club sees nothing yet"]
         B["🌿 BRANCH<br/>The AI edits a separate copy"] --> C["📬 PULL REQUEST<br/>It asks: can this become official?"]
         C --> D["🤖 CHECKS<br/>A robot tests the app"]
         D --> E["🧪 PREVIEW<br/>You try it on your phone"]
         E -->|"Not quite right"| B
     end
-    E -->|"Looks good"| F
+    safe -->|"Looks good"| live
     subgraph live ["🎾 LIVE: the club gets it"]
         F["✅ MERGE<br/>You press the button"] --> G["⭐ MAIN<br/>The official copy is updated"]
         G --> H["🚀 PUBLISH<br/>The live site updates by itself"]
@@ -69,18 +69,18 @@ flowchart TD
 
 ### The words, and why each step is there
 
-| Word | What it means | Why it's there |
-|---|---|---|
-| **Repository** ("repo") | The project's folder, with its whole history. You're looking at it. | One place for everything, so nobody wonders which file is newest. |
-| **Main** | The official copy of the files. | The live site always matches it. |
-| **Branch** | A separate copy for trying one change. | If it goes wrong, the official copy is untouched. |
-| **Commit** | A saved step, with a note saying what changed. | You can see who changed what, and go back. |
-| **Pull request** ("PR") | A request to add a branch's changes to main. It has its own page, with the changes and a place to talk about them. | You get to look before you say yes. |
-| **Checks** | Automatic tests. A robot signs in, adds a player, enters scores and makes sure nothing is lost. Green means they passed, red means something broke. | They catch mistakes you might not notice. |
-| **Preview** | A practice site with the change on it and made-up players. | You try the real thing without risking the club's lists. |
-| **Merge** | Your yes. The branch's changes become part of main. | Nothing goes live until a person decides. |
-| **Publish** (or "deploy") | Copying main to the live site. It starts by itself after a merge. | Nobody has to upload files. |
-| **Revert** | A new change that undoes an old one. | Every merge has a way back. |
+| Word | What it means, and why it's there |
+|---|---|
+| **Repository** ("repo") | The project's folder, with its whole history. You're looking at it.<br>**Why:** One place for everything, so nobody wonders which file is newest. |
+| **Main** | The official copy of the files.<br>**Why:** The live site always matches it. |
+| **Branch** | A separate copy for trying one change.<br>**Why:** If it goes wrong, the official copy is untouched. |
+| **Commit** | A saved step, with a note saying what changed.<br>**Why:** You can see who changed what, and go back. |
+| **Pull request** ("PR") | A request to add a branch's changes to main. It has its own page, with the changes and a place to talk about them.<br>**Why:** You get to look before you say yes. |
+| **Checks** | Automatic tests. A robot signs in, adds a player, enters scores and makes sure nothing is lost. Green means they passed, red means something broke.<br>**Why:** They catch mistakes you might not notice. |
+| **Preview** | A practice site with the change on it and made-up players.<br>**Why:** You try the real thing without risking the club's lists. |
+| **Merge** | Your yes. The branch's changes become part of main.<br>**Why:** Nothing goes live until a person decides. |
+| **Publish** (or "deploy") | Copying main to the live site. It starts by itself after a merge.<br>**Why:** Nobody has to upload files. |
+| **Revert** | A new change that undoes an old one.<br>**Why:** Every merge has a way back. |
 
 ### What goes live, and when
 
