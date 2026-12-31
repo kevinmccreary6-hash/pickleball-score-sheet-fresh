@@ -405,10 +405,13 @@ try {
     await open(A); await openPhone(A, "setup");
     const bad = '<img src=x onerror="window.hacked=1"> Court lights';
     for (const [who, text] of [[page, bad], [p2, "Rides to away games"]]) { await who.click("#ideasBtn"); await who.fill("#ideaText", text); }
-    await p2.fill("#ideaName", "Pat");
+    for (const none of ["", "  "]) { await p2.fill("#ideaName", none); await p2.click('#ideasBackdrop button[type="submit"]'); }
+    await p2.waitForTimeout(700);
+    assert.equal((await saved()).cwIdeas_v1, undefined, "an idea was added without a name");
+    await p2.fill("#ideaName", "Pat"); await page.fill("#ideaName", "Sam");
     await Promise.all([page, p2].map(w => w.click('#ideasBackdrop button[type="submit"]')));
     await settled("both ideas", s => s.cwIdeas_v1?.length === 2);
-    assert.deepEqual((await saved()).cwIdeas_v1.map(i => [i.text, i.name]).sort(), [[bad, ""], ["Rides to away games", "Pat"]].sort());
+    assert.deepEqual((await saved()).cwIdeas_v1.map(i => [i.text, i.name]).sort(), [[bad, "Sam"], ["Rides to away games", "Pat"]].sort());
     await p2.click("#ideasClose");
     await openPhone(A, "setup");
     await p2.click("#ideasBtn");

@@ -774,8 +774,8 @@ table.print-table tr:last-child td{border-bottom:0}
     <form id="ideaForm">
       <label for="ideaText">Your idea</label>
       <textarea id="ideaText" maxlength="500" required></textarea>
-      <label for="ideaName" style="margin-top:12px">Your name (optional)</label>
-      <input id="ideaName" type="text" maxlength="60" autocomplete="name" autocorrect="off" spellcheck="false">
+      <label for="ideaName" style="margin-top:12px">Your name</label>
+      <input id="ideaName" type="text" maxlength="60" required autocomplete="name" autocorrect="off" spellcheck="false">
     </form>
     <h4 class="ideas-head" id="ideasHead">Ideas so far</h4>
     <div id="ideasList"></div>
@@ -2408,9 +2408,9 @@ $("ideasClose").addEventListener("click", closeIdeas);
 $("ideasBackdrop").addEventListener("click", e=>{ if(e.target===$("ideasBackdrop")) closeIdeas(); });
 $("ideaForm").addEventListener("submit", e=>{
   e.preventDefault();
-  const text = $("ideaText").value.trim();
-  if(!text) return;
-  const idea = { id:`i_${Date.now()}_${Math.random().toString(36).slice(2,7)}`, text, name:$("ideaName").value.trim(), at:new Date().toISOString() };
+  const text = $("ideaText").value.trim(), name = $("ideaName").value.trim();
+  if(!text || !name){ showToast(text ? "Please add your name" : "Please type your idea"); $(text ? "ideaName" : "ideaText").focus(); return; }
+  const idea = { id:`i_${Date.now()}_${Math.random().toString(36).slice(2,7)}`, text, name, at:new Date().toISOString() };
   safeSet(IDEAS_KEY, JSON.stringify([idea, ...readIdeas()]));
   $("ideaText").value = "";
   renderIdeas();
