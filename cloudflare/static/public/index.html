@@ -63,6 +63,12 @@ input.dup{border:2px solid var(--red);background:var(--red-bg)}
 .home-steps li{margin-bottom:8px}
 .home-steps .hint{margin:0 0 12px}
 
+.ideas-head{margin:18px 0 8px;font-size:15px;color:var(--green)}
+.idea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.idea p{margin:0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.idea span{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.idea>div{min-width:0}
+
 /* Tabs */
 .tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tab{background:transparent;color:var(--muted);border-radius:8px 8px 0 0;padding:11px 12px;white-space:nowrap;flex:1 1 auto;text-align:center;min-height:44px;font-size:13.5px}
@@ -392,7 +398,7 @@ table.print-table tr:last-child td{border-bottom:0}
 @media print{
   @page{size:letter portrait;margin:0.35in}
   body{background:#fff;font:12px/1.3 Arial,sans-serif;color:#111}
-  header,.toolbar,.tabs,.note,footer,.screen-only,#hubPanel,#teamWorkspace,#modalBackdrop,#playerModalBackdrop,#homeHelp,.toast,.unsent-note{display:none!important}
+  header,.toolbar,.tabs,.note,footer,.screen-only,#hubPanel,#teamWorkspace,#modalBackdrop,#playerModalBackdrop,#homeHelp,#ideasBackdrop,.toast,.unsent-note{display:none!important}
   main{max-width:none;margin:0;padding:0}
   #printSheet{display:block!important;border:0;box-shadow:none;border-radius:0;padding:0;margin:0}
 }
@@ -656,7 +662,7 @@ table.print-table tr:last-child td{border-bottom:0}
     <div class="print-date-bottom"><strong>Date:</strong> <span id="pDate"></span></div>
   </section>
 
-  <footer>Cypress Woods Pickleball Match Hub · Shared Cloud Edition<br><button type="button" class="foot-btn" id="addHomeBtn">Add to home screen</button><button type="button" class="foot-btn" id="cwChangePass">Change passcode</button><button type="button" class="foot-btn" id="cwSignOut">Sign out</button></footer>
+  <footer>Cypress Woods Pickleball Match Hub · Shared Cloud Edition<br><button type="button" class="foot-btn" id="addHomeBtn">Add to home screen</button><button type="button" class="foot-btn" id="ideasBtn">Share an idea</button><button type="button" class="foot-btn" id="cwChangePass">Change passcode</button><button type="button" class="foot-btn" id="cwSignOut">Sign out</button></footer>
 </main>
 
 <!-- Add/Edit Team Modal -->
@@ -757,6 +763,23 @@ table.print-table tr:last-child td{border-bottom:0}
         <button type="submit" id="playerModalSaveBtn">Save Player</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- Ideas for the app, shared with everyone who has the passcode -->
+<div id="ideasBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ideasTitle">
+  <div class="modal-card">
+    <h3 id="ideasTitle">Share an idea</h3>
+    <p class="hint" style="margin:0 0 12px;font-size:14px">What would make this app better? Everyone with the club passcode can see the ideas here.</p>
+    <form id="ideaForm">
+      <label for="ideaText">Your idea</label>
+      <textarea id="ideaText" maxlength="500" required></textarea>
+      <label for="ideaName" style="margin-top:12px">Your name (optional)</label>
+      <input id="ideaName" type="text" maxlength="60" autocomplete="name" autocorrect="off" spellcheck="false">
+    </form>
+    <h4 class="ideas-head" id="ideasHead">Ideas so far</h4>
+    <div id="ideasList"></div>
+    <div class="modal-actions"><button type="button" class="secondary" id="ideasClose">Close</button><button type="submit" form="ideaForm">Add idea</button></div>
   </div>
 </div>
 
@@ -897,6 +920,7 @@ const CW = (() => {
       const b = base === null ? undefined : JSON.parse(base), t = JSON.parse(theirs), m = JSON.parse(mine), l = v => (Array.isArray(v) ? v : []);
       const out = k.startsWith("cwRoster_") ? mergeList(l(b), l(t), l(m), pairPlayers, true)
         : k.startsWith("cwArchive_") ? mergeList(l(b), l(t), l(m), pairById, false, true).slice(0, 50)
+        : k === "cwIdeas_v1" ? mergeList(l(b), l(t), l(m), pairById, false, true)
         : k === "cwPickleballTeams_v1" ? mergeList(l(b), l(t), l(m), pairById, false)
         : k.startsWith("cwDraft_") && isObj(t) && isObj(m) ? mergeSheet(b, t, m)
         : merge3(b, t, m);
@@ -1154,6 +1178,7 @@ const rotations = [
 ];
 
 const TEAMS_KEY = "cwPickleballTeams_v1";
+const IDEAS_KEY = "cwIdeas_v1";
 const DEFAULT_WEEKS = Array.from({length:12},(_,i)=>`W${i+1}`);
 const AVAIL_CYCLE = ["","Y","N","M"];
 const WEEK_LOC_CYCLE = ["","H","A","B"];
@@ -1397,7 +1422,10 @@ function updateHeaderUI(){
   $("savedTeamHeading").textContent = team.name;
 }
 
+// Leaving a box finishes what was typed in it. Do that before another team's data loads, or it lands on the wrong team.
+function leaveBox(){ const a = document.activeElement; if(a && a.closest("#teamWorkspace")) a.blur(); }
 function showHub(){
+  leaveBox();
   activeTeamId = null;
   $("hubPanel").classList.remove("hidden");
   $("teamWorkspace").classList.add("hidden");
@@ -1408,6 +1436,7 @@ function showHub(){
 }
 
 function openTeam(teamId, tab="setup"){
+  leaveBox();
   if(!loadTeamData(teamId)) return;
   $("hubPanel").classList.add("hidden");
   $("teamWorkspace").classList.remove("hidden");
@@ -1627,7 +1656,9 @@ function commitScoreInput(inp,clampNow){
   state.scores[idx][g][side] = num;
   changed();
 }
+let roundsDrawn = 0;
 function renderRounds(){
+  const drawn = ++roundsDrawn; // boxes from an earlier drawing must not write to the sheet
   $("rounds").innerHTML = matchupRows();
   $("rounds").querySelectorAll("input").forEach(inp=>{
     const idx=+inp.dataset.match,g=+inp.dataset.game,side=+inp.dataset.side;
@@ -1644,8 +1675,8 @@ function renderRounds(){
         if(next && next.value==="") next.focus();
       }
     });
-    inp.addEventListener("blur",()=>commitScoreInput(inp,true));
-    inp.addEventListener("change",()=>commitScoreInput(inp,true));
+    inp.addEventListener("blur",()=>{ if(drawn===roundsDrawn) commitScoreInput(inp,true); });
+    inp.addEventListener("change",()=>{ if(drawn===roundsDrawn) commitScoreInput(inp,true); });
   });
   updateCalculations();
 }
@@ -2353,6 +2384,40 @@ function cwApplyRemote(){
     showHub();
   }
 }
+/* ---- Ideas ---- */
+function readIdeas(){
+  try{ const l = JSON.parse(safeGet(IDEAS_KEY) || "[]"); return Array.isArray(l) ? l : []; }catch{ return []; }
+}
+function renderIdeas(){
+  const ideas = readIdeas();
+  $("ideasHead").textContent = ideas.length ? `Ideas so far (${ideas.length})` : "Ideas so far";
+  $("ideasList").innerHTML = ideas.map(i=>{
+    const when = new Date(i.at), day = isNaN(when) ? "" : when.toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"});
+    return `<div class="idea"><div><p>${esc(i.text)}</p><span>${esc([i.name,day].filter(Boolean).join(" · "))}</span></div><button type="button" class="danger small" data-idea-del="${esc(i.id)}" aria-label="Remove idea: ${esc(String(i.text).slice(0,40))}">Remove</button></div>`;
+  }).join("") || `<p class="hint">None yet. Yours can be the first.</p>`;
+  $("ideasList").querySelectorAll("[data-idea-del]").forEach(btn=>btn.addEventListener("click",()=>{
+    if(!confirm("Remove this idea for everyone?")) return;
+    safeSet(IDEAS_KEY, JSON.stringify(readIdeas().filter(i=>i.id!==btn.dataset.ideaDel)));
+    renderIdeas();
+  }));
+}
+$("ideasBtn").addEventListener("click", ()=>{ renderIdeas(); $("ideasBackdrop").classList.remove("hidden"); $("ideasClose").focus({preventScroll:true}); });
+// Closing keeps what was typed, so it's still there next time.
+const closeIdeas = ()=>{ $("ideasBackdrop").classList.add("hidden"); $("ideasBtn").focus({preventScroll:true}); };
+$("ideasClose").addEventListener("click", closeIdeas);
+$("ideasBackdrop").addEventListener("click", e=>{ if(e.target===$("ideasBackdrop")) closeIdeas(); });
+$("ideaForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const text = $("ideaText").value.trim();
+  if(!text) return;
+  const idea = { id:`i_${Date.now()}_${Math.random().toString(36).slice(2,7)}`, text, name:$("ideaName").value.trim(), at:new Date().toISOString() };
+  safeSet(IDEAS_KEY, JSON.stringify([idea, ...readIdeas()]));
+  $("ideaText").value = "";
+  renderIdeas();
+  $("ideasHead").scrollIntoView({block:"nearest"});
+  showToast("Idea added. Thanks!");
+});
+
 /* Shows the steps for the phone in use first. On a computer, both are listed closed. */
 $("addHomeBtn").addEventListener("click", ()=>{
   const ua = navigator.userAgent;
