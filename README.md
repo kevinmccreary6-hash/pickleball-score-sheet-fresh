@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://cypresswoodspickleball.kevinmccreary6.workers.dev"><b>🎾 Open the app</b></a> &nbsp;·&nbsp;
+  <a href="#connect-your-ai-helper"><b>🔌 Connect your AI</b></a> &nbsp;·&nbsp;
   <a href="#-change-something"><b>🪄 Change something</b></a> &nbsp;·&nbsp;
   <a href="https://cypresswoodspickleball-preview.kevinmccreary6.workers.dev"><b>🧪 Open the preview</b></a> &nbsp;·&nbsp;
   <a href="#-undo-a-change"><b>⏪ Undo a change</b></a>
@@ -38,16 +39,25 @@ A **pull request** is a suggested change, waiting for your yes. Nothing reaches 
 > [!IMPORTANT]
 > **Please don't upload files to Cloudflare any more.** The live site now updates itself from this page. An uploaded copy could undo newer fixes, and the next merge would replace it anyway.
 
-### Pick your helper
+### Connect your AI helper
 
-Any of these works. Open the one you use.
+Any of these works, and you only connect it once. First [sign in to GitHub](https://github.com/login) with the account that owns this page, then open the helper you use.
 
 <details>
 <summary><b>GitHub Copilot</b>: nothing to install, works right here</summary>
 
 <br>
 
-1. Open the [**Agents** tab](https://github.com/kevinmccreary6-hash/pickleball-score-sheet-fresh/agents) at the top of this page, or go to [github.com/copilot](https://github.com/copilot) and choose this repository.
+**Connect it once**
+
+1. Go to [github.com/copilot](https://github.com/copilot). If it offers you a plan, the free one is enough to start.
+2. Open the [**Agents** tab](https://github.com/kevinmccreary6-hash/pickleball-score-sheet-fresh/agents) at the top of this page. There's nothing else to connect, because Copilot is part of GitHub.
+
+If it says you need a paid plan, or there's no Agents tab, look in your [Copilot settings](https://github.com/settings/copilot) or use Claude below.
+
+**Make a change**
+
+1. In the **Agents** tab, check that this repository is chosen.
 2. Say what you want, and end with **"Open a pull request."** Copilot only opens one if you ask.
 3. When it's done, open its [pull request](https://github.com/kevinmccreary6-hash/pickleball-score-sheet-fresh/pulls) and press **Approve and run workflows** near the bottom. That starts the checks and puts the change on the preview.
 4. Want something different? Write a comment on the pull request that starts with `@copilot`.
@@ -62,10 +72,17 @@ It reads this project's instructions by itself. [GitHub's guide](https://docs.gi
 
 <br>
 
-1. Go to [claude.ai/code](https://claude.ai/code), sign in, and connect your GitHub account when it asks.
-2. Choose **pickleball-score-sheet-fresh** under the message box.
-3. Say what you want. When it's done, press **Create PR** if it hasn't opened a pull request already.
-4. Want something different? Keep chatting in the same place.
+**Connect it once**
+
+1. Go to [claude.ai/code](https://claude.ai/code) on a computer and sign in to Claude.
+2. When it asks for GitHub, continue and approve the request.
+3. If it asks to install the **Claude GitHub App**, choose your account, then **Only select repositories**, then **pickleball-score-sheet-fresh**. If it doesn't ask, [install it here](https://github.com/apps/claude/installations/new). Claude needs it if this repository is ever made private.
+
+**Make a change**
+
+1. At [claude.ai/code](https://claude.ai/code), or in the Code tab of the Claude phone app, choose **pickleball-score-sheet-fresh** under the message box.
+2. Say what you want. When it's done, press **Create PR** if it hasn't opened a pull request already.
+3. Want something different? Keep chatting in the same place.
 
 It reads this project's instructions by itself. [Claude's guide](https://code.claude.com/docs/en/web-quickstart)
 
@@ -78,11 +95,18 @@ It reads this project's instructions by itself. [Claude's guide](https://code.cl
 
 Copilot Code is new and still reaching people. It needs Microsoft 365 Premium or Pro. If you don't see a **Code** tab, use GitHub Copilot above.
 
-1. Open the Microsoft Copilot app on your computer and choose **Code** on the left.
-2. Connect GitHub from the menu above the message box, and choose this repository.
-3. Start your message with **"Read CLAUDE.md first and follow it."** Then say what you want, and end with **"Open a pull request."**
-4. Want something different? Keep chatting in the same place.
-5. Its pull requests start as drafts, so press **Ready for review** before you merge.
+**Connect it once**
+
+1. Open the Microsoft Copilot app on your computer, sign in, and choose **Code** on the left. The first time on Windows, it downloads a few extra things.
+2. Open the menu above the message box and connect GitHub.
+3. Sign in to GitHub and approve the request.
+4. Choose **pickleball-score-sheet-fresh**. Copilot makes its own working copy on your computer.
+
+**Make a change**
+
+1. Start your message with **"Read CLAUDE.md first and follow it."** Then say what you want, and end with **"Open a pull request."**
+2. Want something different? Keep chatting in the same place.
+3. Its pull requests start as drafts, so press **Ready for review** before you merge.
 
 [Microsoft's guide](https://support.microsoft.com/en-us/microsoft-365-copilot/copilot-code-work-with-github)
 
@@ -100,6 +124,14 @@ Copilot Code is new and still reaching people. It needs Microsoft 365 Premium or
 Change only the bit you need. Pasting in a whole older copy would undo newer fixes.
 
 </details>
+
+**Check that it's connected.** Send this first. It changes nothing:
+
+```text
+Read CLAUDE.md and tell me in plain words what this app does and how I change it. Don't change anything.
+```
+
+If the answer talks about pickleball teams and a preview site, you're ready.
 
 ### Try it, then say yes
 
