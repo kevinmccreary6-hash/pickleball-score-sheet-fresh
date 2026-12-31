@@ -322,7 +322,7 @@ table.print-table tr:last-child td{border-bottom:0}
   <div class="header-inner">
     <div class="header-left">
       <h1>Cypress Woods Pickleball · Match Hub</h1>
-      <p id="headerSubtitle">Offline multi-team score sheet, weekly availability &amp; match archive.</p>
+      <p id="headerSubtitle">Shared multi-team score sheet, weekly availability &amp; match archive.</p>
     </div>
     <div class="header-right hidden" id="headerTeamControls">
       <span class="active-team-pill" id="activeTeamPill">Cypress Woods · Men's 3.5</span>
@@ -346,7 +346,7 @@ table.print-table tr:last-child td{border-bottom:0}
         <button type="button" id="addTeamBtn">+ Add New Team</button>
       </div>
     </div>
-    <div class="note"><strong>iPhone tip:</strong> If buttons do nothing when opening from Files or Mail, tap <strong>Share → Open in Safari</strong>. Bookmark any team's link (e.g., <code>#team=...</code>) to jump straight in next time.</div>
+    <div class="note"><strong>Tip:</strong> Everything saves automatically and is shared with everyone who has the club passcode. Bookmark any team's link (e.g., <code>#team=...</code>) to jump straight in next time.</div>
     <div class="team-grid" id="teamGrid"></div>
   </section>
 
@@ -411,7 +411,7 @@ table.print-table tr:last-child td{border-bottom:0}
       <div id="checkMessage" class="check">Score sheet check: 0 of 18 points awarded.</div>
       <div class="nav-row">
         <button class="secondary" type="button" id="backSetup">← Back to match &amp; players</button>
-        <button type="button" id="saveMatchSnapshotBtn">Save match to device</button>
+        <button type="button" id="saveMatchSnapshotBtn">Save match</button>
         <button id="printBtn2" type="button">Print score sheet</button>
       </div>
     </section>
@@ -572,7 +572,7 @@ table.print-table tr:last-child td{border-bottom:0}
     <div class="print-date-bottom"><strong>Date:</strong> <span id="pDate"></span></div>
   </section>
 
-  <footer>Cypress Woods Pickleball Match Hub · Offline localStorage Edition</footer>
+  <footer>Cypress Woods Pickleball Match Hub · Shared Cloud Edition · <a href="#" id="cwChangePass">Change passcode</a> · <a href="#" id="cwSignOut">Sign out</a></footer>
 </main>
 
 <!-- Add/Edit Team Modal -->
@@ -678,8 +678,174 @@ table.print-table tr:last-child td{border-bottom:0}
 
 <div id="toast" class="toast"></div>
 
-<script src="default-data.js"></script>
+<div id="cwGate" style="position:fixed;inset:0;z-index:9999;background:#f3f6f4;display:flex;align-items:center;justify-content:center;padding:16px">
+  <form id="cwGateForm" style="background:#fff;border:1px solid #d7e0da;border-radius:14px;padding:22px;max-width:380px;width:100%;box-shadow:0 6px 24px rgba(0,0,0,.06)">
+    <h2 style="margin:0 0 6px;color:#155b43;font-size:20px">Cypress Woods Pickleball</h2>
+    <p id="cwGateMsg" style="margin:0 0 14px;color:#627168;font-size:14px">Loading…</p>
+    <div id="cwGateFields" class="hidden">
+      <div id="cwCurWrap" class="hidden" style="margin-bottom:10px"><label for="cwCur">Current passcode</label><input id="cwCur" type="password" autocomplete="current-password"></div>
+      <div style="margin-bottom:10px"><label for="cwPass" id="cwPassLabel">Club passcode</label><input id="cwPass" type="password" autocomplete="current-password"></div>
+      <div id="cwPass2Wrap" class="hidden" style="margin-bottom:10px"><label for="cwPass2">Type it again</label><input id="cwPass2" type="password" autocomplete="new-password"></div>
+      <div id="cwGateErr" style="color:#a33b35;font-size:13.5px;min-height:18px;margin-bottom:8px"></div>
+      <div style="display:flex;gap:8px"><button type="submit" id="cwGateBtn" style="flex:1">Enter</button><button type="button" id="cwGateCancel" class="secondary hidden">Cancel</button></div>
+    </div>
+  </form>
+</div>
 <script>
+/* ---- Cloud storage layer: keeps a copy in memory, saves every change to the shared database ---- */
+const CW = (() => {
+  const mem = {}, ver = {}, dirty = {}, inflight = {}, timers = {};
+  let mode = "login", started = false, pendingRemote = false;
+  const el = id => document.getElementById(id);
+  const toast = m => { try { showToast(m); } catch {} };
+  const busy = () => Object.keys(dirty).length > 0 || Object.keys(inflight).length > 0;
+
+  async function call(path, method = "GET", body) {
+    const res = await fetch(path, { method, credentials: "same-origin", headers: body ? { "content-type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+    let data = {};
+    try { data = await res.json(); } catch {}
+    return { status: res.status, data };
+  }
+
+  function showGate(m, msg) {
+    mode = m;
+    el("cwGate").style.display = "flex";
+    el("cwGateFields").classList.remove("hidden");
+    el("cwGateErr").textContent = "";
+    ["cwCur", "cwPass", "cwPass2"].forEach(i => el(i).value = "");
+    el("cwCurWrap").classList.toggle("hidden", m !== "change");
+    el("cwPass2Wrap").classList.toggle("hidden", m === "login");
+    el("cwGateCancel").classList.toggle("hidden", m !== "change");
+    el("cwPassLabel").textContent = m === "login" ? "Club passcode" : "New club passcode (6+ characters)";
+    el("cwPass").autocomplete = m === "login" ? "current-password" : "new-password";
+    el("cwGateBtn").textContent = m === "login" ? "Enter" : m === "setup" ? "Set passcode" : "Change passcode";
+    el("cwGateMsg").textContent = msg || (m === "login" ? "Enter the club passcode to open the Match Hub."
+      : m === "setup" ? "First-time setup: choose the passcode your club will use to open this site. Share it only with your players."
+      : "Changing the passcode signs everyone else out. They will need the new one.");
+    (m === "change" ? el("cwCur") : el("cwPass")).focus();
+  }
+  function hideGate() { el("cwGate").style.display = "none"; }
+
+  async function loadAll() {
+    const r = await call("/api/state");
+    if (r.status === 401) { showGate(r.data.setup ? "login" : "setup"); return false; }
+    if (r.status !== 200) { el("cwGateMsg").textContent = "Could not reach the server. Check your connection and reload."; return false; }
+    for (const k of Object.keys(mem)) delete mem[k];
+    for (const [k, it] of Object.entries(r.data.items)) { ver[k] = it.ver; if (it.value !== null) mem[k] = it.value; }
+    return true;
+  }
+  async function start() {
+    if (!(await loadAll())) return;
+    hideGate();
+    if (started) { Object.keys(dirty).forEach(flush); remoteChanged(); return; }
+    started = true;
+    const s = document.createElement("script");
+    s.textContent = el("cwApp").textContent;
+    document.body.appendChild(s);
+    setInterval(poll, 15000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
+    window.addEventListener("focus", poll);
+    window.addEventListener("online", () => Object.keys(dirty).forEach(flush));
+  }
+
+  el("cwGateForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const pass = el("cwPass").value, err = el("cwGateErr");
+    if (mode !== "login") {
+      if (pass.length < 6) { err.textContent = "Use at least 6 characters."; return; }
+      if (pass !== el("cwPass2").value) { err.textContent = "The two passcodes do not match."; return; }
+    }
+    el("cwGateBtn").disabled = true;
+    try {
+      const r = mode === "login" ? await call("/api/login", "POST", { passcode: pass })
+        : mode === "setup" ? await call("/api/setup", "POST", { passcode: pass })
+        : await call("/api/passcode", "POST", { current: el("cwCur").value, passcode: pass });
+      if (r.status === 200) {
+        if (mode === "change") { hideGate(); toast("Passcode changed"); } else await start();
+      } else if (r.status === 409 && mode === "setup") showGate("login", "A passcode was already set. Enter it to continue.");
+      else err.textContent = r.data.error || "Something went wrong. Try again.";
+    } catch { err.textContent = "Could not reach the server. Check your connection."; }
+    el("cwGateBtn").disabled = false;
+  });
+  el("cwGateCancel").addEventListener("click", hideGate);
+
+  /* ---- Saving ---- */
+  function schedule(k) { clearTimeout(timers[k]); timers[k] = setTimeout(() => flush(k), 400); }
+  async function flush(k) {
+    if (inflight[k] || !dirty[k]) return;
+    inflight[k] = true;
+    const sent = k in mem ? mem[k] : null;
+    try {
+      const r = await call("/api/kv/" + encodeURIComponent(k), "PUT", { value: sent, base: ver[k] || 0 });
+      delete inflight[k];
+      if (r.status === 200) {
+        ver[k] = r.data.ver;
+        if ((k in mem ? mem[k] : null) === sent) delete dirty[k]; else flush(k);
+      } else if (r.status === 409) {
+        ver[k] = r.data.ver;
+        if (r.data.value === sent) { delete dirty[k]; return; }
+        if (r.data.value === null) delete mem[k]; else mem[k] = r.data.value;
+        delete dirty[k];
+        toast("Someone else just changed this. Showing the latest, please redo your last change.");
+        remoteChanged(true);
+      } else if (r.status === 401) { showGate("login", "Your session ended. Enter the passcode to keep going."); }
+      else { toast("Could not save. Retrying…"); setTimeout(() => flush(k), 5000); }
+    } catch {
+      delete inflight[k];
+      toast("Offline. Changes will save when you are back online.");
+      setTimeout(() => flush(k), 5000);
+    }
+  }
+
+  /* ---- Picking up other people's changes ---- */
+  async function poll() {
+    if (!started || busy() || poll.running) return;
+    poll.running = true;
+    try {
+      const r = await call("/api/versions");
+      if (r.status === 401) { showGate("login", "Your session ended. Enter the passcode to keep going."); return; }
+      if (r.status !== 200) return;
+      const changedKeys = Object.keys(r.data.vers).filter(k => r.data.vers[k] !== (ver[k] || 0));
+      if (!changedKeys.length) return;
+      const got = await Promise.all(changedKeys.map(k => call("/api/kv/" + encodeURIComponent(k))));
+      if (busy()) return;
+      changedKeys.forEach((k, i) => {
+        if (got[i].status !== 200) return;
+        ver[k] = got[i].data.ver;
+        if (got[i].data.value === null) delete mem[k]; else mem[k] = got[i].data.value;
+      });
+      remoteChanged();
+    } catch {} finally { poll.running = false; }
+  }
+  function userIsEditing() {
+    const a = document.activeElement;
+    if (a && ["INPUT", "TEXTAREA", "SELECT"].includes(a.tagName)) return true;
+    return !!document.querySelector(".modal-backdrop:not(.hidden)");
+  }
+  function remoteChanged(force) {
+    if (!force && userIsEditing()) { pendingRemote = true; return; }
+    pendingRemote = false;
+    try { cwApplyRemote(); } catch {}
+  }
+  setInterval(() => { if (pendingRemote && !userIsEditing() && !busy()) remoteChanged(); }, 2000);
+  window.addEventListener("beforeunload", () => {
+    for (const k of Object.keys(dirty)) {
+      if (inflight[k]) continue;
+      try { fetch("/api/kv/" + encodeURIComponent(k), { method: "PUT", keepalive: true, credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ value: k in mem ? mem[k] : null, base: ver[k] || 0 }) }); } catch {}
+    }
+  });
+
+  start();
+  return {
+    get: k => (k in mem ? mem[k] : null),
+    set: (k, v) => { v = String(v); if (mem[k] === v) return true; mem[k] = v; dirty[k] = true; schedule(k); return true; },
+    del: k => { if (!(k in mem)) return; delete mem[k]; dirty[k] = true; schedule(k); },
+    changePasscode: () => showGate("change"),
+    signOut: async () => { await call("/api/logout", "POST", {}); location.reload(); }
+  };
+})();
+</script>
+<script type="text/plain" id="cwApp">
 const $ = id => document.getElementById(id);
 const pairTitles = ["Pair 1","Pair 2","Pair 3"];
 const rotations = [
@@ -699,9 +865,9 @@ function slugify(s){
 }
 function cloneData(obj){ return JSON.parse(JSON.stringify(obj)); }
 function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function safeGet(k){ try{ return localStorage.getItem(k); }catch{ return null; } }
-function safeSet(k,v){ try{ localStorage.setItem(k,v); return true; }catch{ return false; } }
-function safeDel(k){ try{ localStorage.removeItem(k); }catch{} }
+function safeGet(k){ return CW.get(k); }
+function safeSet(k,v){ return CW.set(k,v); }
+function safeDel(k){ CW.del(k); }
 
 function safeReplaceHash(newHash){
   try{
@@ -794,6 +960,7 @@ function seedInitialDataIfEmpty(){
       if(Array.isArray(parsed) && parsed.length > 0) return parsed;
     }catch{}
   }
+  return [];
   const backup = window.CW_DEFAULT_BACKUP;
   if(!backup || !Array.isArray(backup.teams) || !backup.data){
     throw new Error("Built-in club data is unavailable or invalid.");
@@ -930,7 +1097,7 @@ function updateHeaderUI(){
   const team = getActiveTeam();
   if(!team){
     $("headerTeamControls").classList.add("hidden");
-    $("headerSubtitle").textContent = "Offline multi-team score sheet, weekly availability & match archive.";
+    $("headerSubtitle").textContent = "Shared multi-team score sheet, weekly availability & match archive.";
     return;
   }
   $("headerTeamControls").classList.remove("hidden");
@@ -966,7 +1133,7 @@ function openTeam(teamId, tab="setup"){
 function deleteTeam(teamId){
   const t = teams.find(x=>x.id===teamId);
   if(!t) return;
-  if(!confirm(`Delete team "${t.name}" and ALL its saved matches & roster from this device?`)) return;
+  if(!confirm(`Delete team "${t.name}" and ALL its saved matches & roster for everyone?`)) return;
   teams = teams.filter(x=>x.id!==teamId);
   saveTeams();
   safeDel(draftKey(teamId));
@@ -1816,6 +1983,24 @@ function handleHash(){
 }
 window.addEventListener("hashchange", handleHash);
 handleHash();
+
+/* ---- Cloud sync: redraw the screen when someone else's changes arrive ---- */
+function cwApplyRemote(){
+  try{ const t = JSON.parse(safeGet(TEAMS_KEY) || "[]"); teams = Array.isArray(t) ? t : []; }catch{ teams = []; }
+  if(activeTeamId && teams.some(t=>t.id===activeTeamId)){
+    loadTeamData(activeTeamId);
+    updateHeaderUI();
+    initFields();
+    renderRounds();
+    renderRoster();
+    renderSavedMatches();
+    loadProfileForm();
+  }else{
+    showHub();
+  }
+}
+$("cwSignOut").addEventListener("click", e=>{ e.preventDefault(); CW.signOut(); });
+$("cwChangePass").addEventListener("click", e=>{ e.preventDefault(); CW.changePasscode(); });
 </script>
 </body>
 </html>
