@@ -24,7 +24,13 @@ async function check(name, fn) {
 
 // Phone pictures of the busiest screens, for looking at by eye: SCREENSHOTS=<folder> npm run check
 async function shots(p, dir, openRoster) {
+  for (const [name, w, h] of [["", 360, 740], ["-sideways", 740, 360]]) {
+    await p.setViewportSize({ width: w, height: h });
+    for (const t of ["setup", "scores", "saved"]) { await p.click(`.tab[data-tab="${t}"]`); await p.screenshot({ path: join(dir, t + name + ".png") }); }
+  }
+  await p.setViewportSize({ width: 360, height: 740 });
   await openRoster();
+  await p.screenshot({ path: join(dir, "roster.png") });
   await p.locator(".player-table-wrap").evaluate(e => { e.scrollIntoView(); e.scrollTop = 300; e.scrollLeft = 60; });
   await p.screenshot({ path: join(dir, "availability.png") });
   await p.setViewportSize({ width: 740, height: 360 });
@@ -293,8 +299,75 @@ try {
     await p2.setViewportSize({ width: 360, height: 740 });
   });
 
+  await check("phone: the boxes come sooner, and scores move to the next box", async () => {
+    const top = sel => p2.locator(sel).first().evaluate(e => e.getBoundingClientRect().top);
+    await openPhone(B, "scores");
+    assert.ok(await top("#rounds input") < 360, "too much above the first score box");
+    await p2.setViewportSize({ width: 740, height: 360 });
+    assert.ok(await top("#rounds input") < 300, "no score box shows when the phone is sideways");
+    await p2.setViewportSize({ width: 360, height: 740 });
+    const tabs = await p2.locator(".tab").last().boundingBox();
+    assert.ok(tabs.x + tabs.width <= 360, "the last tab is cut off");
+    const at = () => p2.evaluate(() => { const d = document.activeElement.dataset; return [d.match, d.game, d.side].join(); });
+    for (let m = 0; m < 2; m++) for (let g = 0; g < 2; g++) for (let s = 0; s < 2; s++) await p2.fill(box(m, g, s), "");
+    await p2.click(box(0, 0, 0));
+    await p2.keyboard.type("1"); assert.equal(await at(), "0,0,0");
+    await p2.keyboard.type("1"); assert.equal(await at(), "0,0,1");
+    await p2.keyboard.type("7"); assert.equal(await at(), "0,1,0");
+    await p2.click(box(0, 0, 1)); await p2.keyboard.type("8"); assert.equal(await at(), "0,0,1", "a correction should stay put");
+    await settled("typed scores", s => JSON.stringify(s["cwDraft_" + B].scores[0].slice(0, 2)) === "[[11,8],[null,null]]");
+  });
+
+  await check("picking a player twice shows a warning", async () => {
+    await openPhone(B, "setup");
+    assert.ok(await p2.locator("#homePairs input").first().evaluate(e => e.getBoundingClientRect().top) < 480, "the first player box is too far down");
+    const old = await p2.locator("#homePairs input").evaluateAll(l => l.map(e => e.value));
+    await p2.locator("#homePairs input").nth(0).fill("Pat Twice");
+    await p2.locator("#homePairs input").nth(3).fill("pat twice ");
+    assert.match(await p2.textContent("#dupMsg"), /Pat Twice/);
+    await p2.locator("#homePairs input").nth(0).fill(old[0]);
+    await p2.locator("#homePairs input").nth(3).fill(old[3]);
+    await p2.waitForTimeout(700);
+  });
+
+  await check("phone: buttons are big enough to tap", async () => {
+    const small = [];
+    const look = async where => small.push(...await p2.evaluate(w => [...document.querySelectorAll("button")].filter(b => b.offsetParent && b.getBoundingClientRect().height < 43.5).map(b => w + ": " + b.textContent.trim()), where));
+    for (const t of ["setup", "scores", "roster", "saved"]) { await openPhone(A, t); await look(t); }
+    await p2.click('.tab[data-tab="roster"]');
+    for (const t of ["players", "team"]) { await p2.click(`[data-subtab="${t}"]`); await look(t); }
+    await p2.click("#allTeamsBtn"); await look("teams");
+    assert.deepEqual([...new Set(small)], []);
+  });
+
+  await check("scores in an imported file can't run code", async () => {
+    await openPhone(B, "saved");
+    const bad = '<img src=x onerror="window.hacked=1">';
+    await p2.setInputFiles("#importMatchInput", { name: "m.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ homeTeam: "Bad", home: [], away: [], scores: Array(9).fill(Array(3).fill([bad, bad])) })) });
+    await p2.getByText("Match imported").waitFor();
+    await p2.locator("[data-toggle]").first().click();
+    await p2.locator("[data-load]").first().click();
+    await p2.evaluate(() => { window.print = () => {}; document.getElementById("printBtn").click(); });
+    await p2.waitForTimeout(300);
+    assert.equal(await p2.evaluate(() => window.hacked), undefined);
+    assert.equal(await p2.locator("#savedMatchesBody img, #printRounds img").count(), 0);
+  });
+
+  await check("browser protections are on, and the passcode can be shown", async () => {
+    const h = (await fetch(SITE + "/")).headers;
+    assert.match(h.get("content-security-policy") || "", /frame-ancestors 'none'/);
+    assert.equal(h.get("x-frame-options"), "DENY");
+    assert.equal(h.get("x-content-type-options"), "nosniff");
+    await p2.click("#cwChangePass");
+    await p2.fill("#cwPass", "abc");
+    await p2.check("#cwShow");
+    assert.equal(await p2.getAttribute("#cwPass", "type"), "text");
+    await p2.click("#cwGateCancel");
+    assert.equal(await p2.getAttribute("#cwPass", "type"), "password");
+  });
+
   await check("the page has no script errors", () => assert.deepEqual(errors, []));
-  if (process.env.SCREENSHOTS) await shots(p2, process.env.SCREENSHOTS, () => openPhone(A, "roster"));
+  if (process.env.SCREENSHOTS) { await openPhone(A, "setup"); await shots(p2, process.env.SCREENSHOTS, () => openPhone(A, "roster")); }
   if (process.env.SCREENSHOT) { await page.goto(SITE + "/#"); await page.reload(); await page.locator(".team-card").first().waitFor(); await page.screenshot({ path: process.env.SCREENSHOT }); }
 } catch (e) {
   failed++;

@@ -44,9 +44,17 @@ button.small{min-height:38px;padding:6px 11px;font-size:13px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9dc8b2;outline-offset:1px}
 .status{margin-left:auto;color:var(--muted);font-size:13px}
 
+.title-row{display:flex;align-items:baseline;gap:4px 12px;margin-bottom:10px}
+.panel .title-row h2{margin:0}
+.roster-status{text-align:right;margin:-8px 0 8px}
+.dup-msg{color:var(--red);background:var(--red-bg);border:1px solid #e7b8b5;border-radius:9px;padding:9px 12px;font-size:13.5px;font-weight:650;margin-top:12px}
+input.dup{border:2px solid var(--red);background:var(--red-bg)}
+.foot-btn{background:none;border:0;color:var(--green);text-decoration:underline;font-size:14px;min-height:44px;padding:8px 14px}
+
 /* Tabs */
 .tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tab{background:transparent;color:var(--muted);border-radius:8px 8px 0 0;padding:11px 12px;white-space:nowrap;flex:1 1 auto;text-align:center;min-height:44px;font-size:13.5px}
+.tab .short,#swapHomeAwayBtn .short{display:none}
 .tab.active{background:#fff;color:var(--green);box-shadow:inset 0 -3px var(--green);font-weight:750}
 
 /* Cards & Panels */
@@ -294,7 +302,7 @@ table.print-table tr:last-child td{border-bottom:0}
   .pairs{grid-template-columns:1fr;gap:10px}
   .toolbar{gap:8px}
   .toolbar button{flex:1 1 calc(50% - 4px);font-size:13.5px;padding:10px 8px}
-  .status{width:100%;margin:2px 0 0;text-align:center}
+  #setupPanel #toScores{order:-1}
   .matchhead{display:none}
   .match{grid-template-columns:1fr 1fr;gap:10px;padding:13px 12px;align-items:start}
   .match .teams{grid-column:1 / -1;font-size:15px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
@@ -328,6 +336,49 @@ table.print-table tr:last-child td{border-bottom:0}
   .player-table-wrap{margin:0 -14px;border-left:0;border-right:0;border-radius:0}
   table.avail-table th.player-col,table.avail-table td.player-col{min-width:100px;max-width:100px;padding:5px 6px 5px 10px;white-space:normal;overflow-wrap:anywhere}
   table.avail-table td.player-name span{display:none}
+}
+/* Phones, upright or sideways: get to the boxes sooner */
+@media(max-width:680px),(max-height:500px){
+  .in-team header{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:8px}
+  .in-team header h1,.in-team #headerSubtitle{display:none}
+  .in-team .header-left{display:none}
+  .in-team .header-right{width:100%;justify-content:space-between;flex-wrap:nowrap}
+  .in-team .active-team-pill{overflow:hidden;text-overflow:ellipsis}
+  .in-team .header-btn{flex-shrink:0}
+  .in-team main{margin-top:6px}
+  .tabs{gap:2px;margin-bottom:8px}
+  .tab{padding:10px 4px;font-size:15px}
+  .tab .long{display:none}
+  .tab .short{display:inline}
+  .how-to{display:none}
+  .panel .title-row h2{font-size:16px;white-space:nowrap}
+  .title-row .status{font-size:12px;text-align:right}
+  .title-row{margin-bottom:6px}
+  .round-team-badges{flex-wrap:nowrap;min-width:0;max-width:100%}
+  .round-team-badges{gap:5px}
+  .round-team-badge{min-width:0;padding:3px 5px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ha-switch-row{gap:7px;margin:10px 0 0}
+  .ha-toggle button{padding:7px 10px}
+  #swapHomeAwayBtn .long{display:none}
+  #swapHomeAwayBtn .short{display:inline}
+  #scoresPanel,#setupPanel{display:flex;flex-direction:column;padding-top:10px}
+  #scoresPanel .toolbar,#setupPanel .toolbar{order:1;margin:16px 0 0}
+  #scoresPanel #printBtn,#scoresPanel #saveBtn{display:none}
+  .round{margin:4px 0 12px}
+  .roundhead{padding:7px 8px}
+  #setupPanel .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #setupPanel h3{margin:14px 0 6px}
+  .pair{padding:8px 10px 10px}
+  .pair-row{flex-direction:column;gap:6px}
+  .pair-code{align-self:flex-start;margin:0;min-width:0;padding:2px 10px}
+  .pair strong.pair-title{display:none}
+  .pair-inputs{flex-direction:row}
+  .pair-inputs input{padding:10px 8px}
+}
+/* Finger-sized buttons */
+@media(max-width:680px),(pointer:coarse){
+  .header-btn,button.small,.player-card-actions button,.team-card-actions button,.ha-toggle button,.subtab-bar button,.team-details-actions button{min-height:44px}
+  .saved-actions{gap:12px}
 }
 @media print{
   @page{size:letter portrait;margin:0.35in}
@@ -378,10 +429,10 @@ table.print-table tr:last-child td{border-bottom:0}
   <!-- Active Team Workspace -->
   <div id="teamWorkspace" class="hidden">
     <div class="tabs screen-only" role="tablist">
-      <button class="tab active" type="button" data-tab="setup">1 · Match &amp; Players</button>
-      <button class="tab" type="button" data-tab="scores">2 · Scores &amp; Results</button>
-      <button class="tab" type="button" data-tab="roster">3 · Team &amp; Availability</button>
-      <button class="tab" type="button" data-tab="saved">4 · Saved Matches</button>
+      <button class="tab active" type="button" data-tab="setup" aria-label="Match &amp; Players"><span class="long">1 · Match &amp; Players</span><span class="short">Match</span></button>
+      <button class="tab" type="button" data-tab="scores" aria-label="Scores &amp; Results"><span class="long">2 · Scores &amp; Results</span><span class="short">Scores</span></button>
+      <button class="tab" type="button" data-tab="roster" aria-label="Team &amp; Availability"><span class="long">3 · Team &amp; Availability</span><span class="short">Team</span></button>
+      <button class="tab" type="button" data-tab="saved" aria-label="Saved Matches"><span class="long">4 · Saved Matches</span><span class="short">Saved</span></button>
     </div>
 
     <!-- Tab 1: Setup -->
@@ -390,26 +441,27 @@ table.print-table tr:last-child td{border-bottom:0}
         <button id="toScores" type="button">Update Score Sheet →</button>
         <button id="clearSetupBtn" type="button" class="danger">Clear sheet</button>
       </div>
-      <h2>Match details</h2>
-      <p class="hint" style="margin-top:0;margin-bottom:12px">Enter the match date, division/level, and team names below. Choose whether you are playing Home or Away, then fill in the three pairs for each team. Tap <strong>Update Score Sheet →</strong> to generate your matchups and enter scores.</p>
+      <div class="title-row"><h2>Match details</h2><span class="status save-status" role="status">Saves automatically</span></div>
+      <p class="hint how-to" style="margin-top:0;margin-bottom:12px">Enter the match date, division/level, and team names below. Choose whether you are playing Home or Away, then fill in the three pairs for each team. Tap <strong>Update Score Sheet →</strong> to generate your matchups and enter scores.</p>
       <div class="grid">
         <div><label for="matchDate">Date</label><input id="matchDate" type="date"></div>
         <div><label for="level">Level / Division</label><input id="level" placeholder="e.g. Men's 3.5"></div>
-        <div><label for="homeTeam">Home team</label><input id="homeTeam" placeholder="Home team name"></div>
-        <div><label for="awayTeam">Visitor team</label><input id="awayTeam" placeholder="Visitor team name"></div>
+        <div><label for="homeTeam">Home team</label><input id="homeTeam" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Home team name"></div>
+        <div><label for="awayTeam">Visitor team</label><input id="awayTeam" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Visitor team name"></div>
       </div>
       <div class="ha-switch-row">
-        <label class="ha-label">We are playing:</label>
+        <label class="ha-label">We are:</label>
         <div class="ha-toggle" id="homeAwaySwitch">
           <button type="button" data-role="home" class="active">Home</button>
           <button type="button" data-role="away">Away</button>
         </div>
-        <button type="button" class="secondary small" id="swapHomeAwayBtn">Swap Home ↔ Visitor</button>
+        <button type="button" class="secondary small" id="swapHomeAwayBtn" aria-label="Swap Home and Visitor"><span class="long">Swap Home ↔ Visitor</span><span class="short">⇄ Swap</span></button>
       </div>
       <h3>Home team players</h3>
       <div class="pairs" id="homePairs"></div>
       <h3>Visitor team players</h3>
       <div class="pairs" id="awayPairs"></div>
+      <div id="dupMsg" class="dup-msg hidden" role="status"></div>
       <p class="hint">Select players from this team's Players List or type any name directly. Six players per team, arranged in three pairs.</p>
     </section>
 
@@ -420,10 +472,9 @@ table.print-table tr:last-child td{border-bottom:0}
         <button id="saveBtn" type="button" class="secondary">Save match</button>
         <button id="exportBtn" type="button" class="secondary">Export match</button>
         <button id="resetBtn" type="button" class="danger">Clear sheet</button>
-        <span class="status" id="saveStatus" role="status">Changes save automatically</span>
       </div>
-      <h2>Enter match scores</h2>
-      <p class="hint">Please enter each team's scores for all matches and games (0–11). If scores are greater than 11 or 2 scores equal 11, they are flagged in RED.</p>
+      <div class="title-row"><h2>Match scores</h2><span class="status save-status" id="saveStatus" role="status">Saves automatically</span></div>
+      <p class="hint how-to">Please enter each team's scores for all matches and games (0–11). If scores are greater than 11 or 2 scores equal 11, they are flagged in RED.</p>
       <div id="rounds"></div>
       <div class="totals-wrap">
         <div class="totals">
@@ -448,6 +499,7 @@ table.print-table tr:last-child td{border-bottom:0}
         <button type="button" class="secondary" data-subtab="players">Player Details</button>
         <button type="button" class="secondary" data-subtab="team">Team Details</button>
       </div>
+      <div class="status save-status roster-status" role="status">Saves automatically</div>
 
       <!-- Sub-view 1: Schedule / Availability -->
       <div id="subAvailabilityView">
@@ -501,7 +553,7 @@ table.print-table tr:last-child td{border-bottom:0}
             <h3>Team Identity</h3>
             <div class="team-details-grid-2">
               <div><label for="profClub">Club</label><input id="profClub" type="text" placeholder="Cypress Woods" required></div>
-              <div><label for="profName">Team Name *</label><input id="profName" type="text" placeholder="e.g. Crouching Tigers" required></div>
+              <div><label for="profName">Team Name *</label><input id="profName" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" type="text" placeholder="e.g. Crouching Tigers" required></div>
             </div>
             <div class="team-details-grid-2" style="margin-top:10px">
               <div>
@@ -522,7 +574,7 @@ table.print-table tr:last-child td{border-bottom:0}
           <div class="team-details-card">
             <h3>Captain Contact</h3>
             <div class="team-details-grid-2">
-              <div><label for="profCaptain">Captain Name</label><input id="profCaptain" type="text" placeholder="Captain's name"></div>
+              <div><label for="profCaptain">Captain Name</label><input id="profCaptain" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" type="text" placeholder="Captain's name"></div>
               <div><label for="profCell">Captain Cell</label><input id="profCell" type="tel" placeholder="(239) 555-0123"></div>
             </div>
             <div style="margin-top:10px">
@@ -597,7 +649,7 @@ table.print-table tr:last-child td{border-bottom:0}
     <div class="print-date-bottom"><strong>Date:</strong> <span id="pDate"></span></div>
   </section>
 
-  <footer>Cypress Woods Pickleball Match Hub · Shared Cloud Edition · <a href="#" id="cwChangePass">Change passcode</a> · <a href="#" id="cwSignOut">Sign out</a></footer>
+  <footer>Cypress Woods Pickleball Match Hub · Shared Cloud Edition<br><button type="button" class="foot-btn" id="cwChangePass">Change passcode</button><button type="button" class="foot-btn" id="cwSignOut">Sign out</button></footer>
 </main>
 
 <!-- Add/Edit Team Modal -->
@@ -607,7 +659,7 @@ table.print-table tr:last-child td{border-bottom:0}
     <form id="modalTeamForm">
       <div class="grid">
         <div><label for="mClub">Club</label><input id="mClub" type="text" value="Cypress Woods" required></div>
-        <div><label for="mName">Team Name *</label><input id="mName" type="text" placeholder="e.g. Crouching Tigers" required></div>
+        <div><label for="mName">Team Name *</label><input id="mName" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" type="text" placeholder="e.g. Crouching Tigers" required></div>
       </div>
       <div class="grid" style="margin-top:12px">
         <div>
@@ -634,7 +686,7 @@ table.print-table tr:last-child td{border-bottom:0}
         <input id="mCustomLevel" type="text" placeholder="e.g. 7.5">
       </div>
       <div class="grid" style="margin-top:12px">
-        <div><label for="mCaptain">Captain Name</label><input id="mCaptain" type="text" placeholder="Captain's name"></div>
+        <div><label for="mCaptain">Captain Name</label><input id="mCaptain" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" type="text" placeholder="Captain's name"></div>
         <div><label for="mCell">Captain Cell</label><input id="mCell" type="tel" placeholder="(239) 555-0123"></div>
       </div>
       <div style="margin-top:12px">
@@ -655,8 +707,8 @@ table.print-table tr:last-child td{border-bottom:0}
     <h3 id="playerModalTitle">Player Details</h3>
     <form id="playerModalForm">
       <div class="grid">
-        <div><label for="pmFirst">First Name *</label><input id="pmFirst" type="text" placeholder="First name" required></div>
-        <div><label for="pmLast">Last Name</label><input id="pmLast" type="text" placeholder="Last name"></div>
+        <div><label for="pmFirst">First Name *</label><input id="pmFirst" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" type="text" placeholder="First name" required></div>
+        <div><label for="pmLast">Last Name</label><input id="pmLast" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" type="text" placeholder="Last name"></div>
       </div>
       <div style="margin-top:12px">
         <label>Sex</label>
@@ -709,9 +761,11 @@ table.print-table tr:last-child td{border-bottom:0}
     <h2 style="margin:0 0 6px;color:#155b43;font-size:20px">Cypress Woods Pickleball</h2>
     <p id="cwGateMsg" style="margin:0 0 14px;color:#627168;font-size:14px">Loading…</p>
     <div id="cwGateFields" class="hidden">
-      <div id="cwCurWrap" class="hidden" style="margin-bottom:10px"><label for="cwCur">Current passcode</label><input id="cwCur" type="password" autocomplete="current-password"></div>
-      <div style="margin-bottom:10px"><label for="cwPass" id="cwPassLabel">Club passcode</label><input id="cwPass" type="password" autocomplete="current-password"></div>
-      <div id="cwPass2Wrap" class="hidden" style="margin-bottom:10px"><label for="cwPass2">Type it again</label><input id="cwPass2" type="password" autocomplete="new-password"></div>
+      <input type="text" name="username" autocomplete="username" value="Cypress Woods Pickleball" readonly tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none">
+      <div id="cwCurWrap" class="hidden" style="margin-bottom:10px"><label for="cwCur">Current passcode</label><input id="cwCur" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="current-password"></div>
+      <div style="margin-bottom:10px"><label for="cwPass" id="cwPassLabel">Club passcode</label><input id="cwPass" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="current-password"></div>
+      <div id="cwPass2Wrap" class="hidden" style="margin-bottom:10px"><label for="cwPass2">Type it again</label><input id="cwPass2" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password"></div>
+      <label style="display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 4px;font-size:15px;cursor:pointer"><input type="checkbox" id="cwShow" style="width:22px;height:22px;min-height:0;margin:0;accent-color:#155b43"> Show passcode</label>
       <div id="cwGateErr" style="color:#a33b35;font-size:13.5px;min-height:18px;margin-bottom:8px"></div>
       <div style="display:flex;gap:8px"><button type="submit" id="cwGateBtn" style="flex:1">Enter</button><button type="button" id="cwGateCancel" class="secondary hidden">Cancel</button></div>
     </div>
@@ -853,11 +907,11 @@ const CW = (() => {
   const trouble = {}; // items whose last try to save failed
   let wasDirty = false;
   function showStatus() {
-    const s = el("saveStatus"), waiting = Object.keys(dirty).length > 0;
+    const say = text => document.querySelectorAll(".save-status").forEach(s => { s.textContent = text; }), waiting = Object.keys(dirty).length > 0;
     const stuck = Object.keys(trouble).length > 0;
     el("unsentNote").classList.toggle("hidden", !stuck);
-    if (waiting) s.textContent = stuck ? "Not saved yet · kept on this device" : "Saving…";
-    else if (wasDirty) s.textContent = "Saved · " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    if (waiting) say(stuck ? "Not saved yet · kept on this device" : "Saving…");
+    else if (wasDirty) say("Saved · " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
     wasDirty = waiting;
   }
 
@@ -874,6 +928,7 @@ const CW = (() => {
     el("cwGateFields").classList.remove("hidden");
     el("cwGateErr").textContent = "";
     ["cwCur", "cwPass", "cwPass2"].forEach(i => el(i).value = "");
+    showPass(false);
     el("cwCurWrap").classList.toggle("hidden", m !== "change");
     el("cwPass2Wrap").classList.toggle("hidden", m === "login");
     el("cwGateCancel").classList.toggle("hidden", m !== "change");
@@ -885,7 +940,9 @@ const CW = (() => {
       : "Changing the passcode signs everyone else out. They will need the new one.");
     (m === "change" ? el("cwCur") : el("cwPass")).focus();
   }
-  function hideGate() { el("cwGate").style.display = "none"; }
+  const showPass = on => { el("cwShow").checked = on; ["cwCur", "cwPass", "cwPass2"].forEach(i => { el(i).type = on ? "text" : "password"; }); };
+  el("cwShow").addEventListener("change", () => showPass(el("cwShow").checked));
+  function hideGate() { showPass(false); el("cwGate").style.display = "none"; }
 
   async function loadAll() {
     const r = await call("/api/state");
@@ -1307,10 +1364,12 @@ function renderHub(){
 function updateHeaderUI(){
   const team = getActiveTeam();
   if(!team){
+    document.body.classList.remove("in-team");
     $("headerTeamControls").classList.add("hidden");
     $("headerSubtitle").textContent = "Shared multi-team score sheet, weekly availability & match archive.";
     return;
   }
+  document.body.classList.add("in-team");
   $("headerTeamControls").classList.remove("hidden");
   $("activeTeamPill").textContent = `${team.name} · ${displayLevel(team)}`;
   $("headerSubtitle").textContent = `Club: ${team.club||"Cypress Woods"} · ${displayLevel(team)}`;
@@ -1488,13 +1547,25 @@ function buildPairs(side,values){
   for(let i=0;i<3;i++){
     const code = `${prefix}${i+1}`;
     const box = document.createElement("div"); box.className = "pair";
-    box.innerHTML = `<div class="pair-row"><span class="pair-code">${code}</span><div class="pair-inputs-col"><strong class="pair-title">${pairTitles[i]}</strong><div class="pair-inputs"><input ${side===ourSide?'list="playersDatalist"':""} aria-label="${code} player 1" data-side="${side}" data-index="${i*2}" placeholder="Player 1"><input ${side===ourSide?'list="playersDatalist"':""} aria-label="${code} player 2" data-side="${side}" data-index="${i*2+1}" placeholder="Player 2"></div></div></div>`;
+    box.innerHTML = `<div class="pair-row"><span class="pair-code">${code}</span><div class="pair-inputs-col"><strong class="pair-title">${pairTitles[i]}</strong><div class="pair-inputs"><input ${side===ourSide?'list="playersDatalist"':""} autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" aria-label="${code} player 1" data-side="${side}" data-index="${i*2}" placeholder="Player 1"><input ${side===ourSide?'list="playersDatalist"':""} autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" aria-label="${code} player 2" data-side="${side}" data-index="${i*2+1}" placeholder="Player 2"></div></div></div>`;
     root.appendChild(box);
   }
   root.querySelectorAll("input").forEach(inp=>{
     inp.value = values[Number(inp.dataset.index)] || "";
-    inp.addEventListener("input",()=>{ state[inp.dataset.side][Number(inp.dataset.index)] = inp.value; changed(); });
+    inp.addEventListener("input",()=>{ state[inp.dataset.side][Number(inp.dataset.index)] = inp.value; changed(); flagRepeats(); });
   });
+  flagRepeats();
+}
+// Warns, but doesn't stop anyone: two players can share a name.
+function flagRepeats(){
+  const boxes = [...document.querySelectorAll("#homePairs input,#awayPairs input")];
+  const key = b => b.value.trim().toLowerCase().replace(/\s+/g," ");
+  const seen = {};
+  boxes.forEach(b=>{ if(key(b)) (seen[key(b)] ||= []).push(b); });
+  const names = Object.values(seen).filter(l=>l.length>1).map(l=>l[0].value.trim());
+  boxes.forEach(b=>b.classList.toggle("dup", !!key(b) && seen[key(b)].length>1));
+  $("dupMsg").classList.toggle("hidden", !names.length);
+  $("dupMsg").textContent = names.length ? `Picked more than once: ${names.join(", ")}` : "";
 }
 function matchupRows(){
   let n = 0;
@@ -1540,7 +1611,17 @@ function renderRounds(){
     const idx=+inp.dataset.match,g=+inp.dataset.game,side=+inp.dataset.side;
     inp.value = state.scores[idx]?.[g]?.[side] ?? "";
     updateInputErrorState(inp);
-    inp.addEventListener("input",()=>commitScoreInput(inp,false));
+    let wasEmpty = false;
+    inp.addEventListener("focus",()=>{ wasEmpty = inp.value===""; inp.select(); });
+    inp.addEventListener("input",()=>{
+      commitScoreInput(inp,false);
+      if(inp.value==="") wasEmpty = true;
+      // A lone 1 could be the start of 10 or 11, so stay. When correcting a score, stay too.
+      else if(wasEmpty && document.activeElement===inp && /^([02-9]|1[01])$/.test(inp.value)){
+        const boxes = [...$("rounds").querySelectorAll("input")], next = boxes[boxes.indexOf(inp)+1];
+        if(next && next.value==="") next.focus();
+      }
+    });
     inp.addEventListener("blur",()=>commitScoreInput(inp,true));
     inp.addEventListener("change",()=>commitScoreInput(inp,true));
   });
@@ -1791,7 +1872,7 @@ function buildSavedMatchDetailHtml(m){
     const idx=n++,hi=pairIndex(h),ai=pairIndex(a),g=m.scores?.[idx]||[[null,null],[null,null],[null,null]];
     const hp=gamePoint(g[0]?.[0],g[0]?.[1])+gamePoint(g[1]?.[0],g[1]?.[1]);
     const ap=gamePoint(g[0]?.[1],g[0]?.[0])+gamePoint(g[1]?.[1],g[1]?.[0]);
-    return `<div class="saved-match-item"><div class="saved-match-players">${h}: ${esc((m.home[(hi-1)*2]||"P1")+" & "+(m.home[(hi-1)*2+1]||"P2"))}<span>vs ${a}: ${esc((m.away[(ai-1)*2]||"P1")+" & "+(m.away[(ai-1)*2+1]||"P2"))}</span></div><div class="saved-match-games"><span>G1: <strong>${g[0]?.[0]??"–"}–${g[0]?.[1]??"–"}</strong></span><span>G2: <strong>${g[1]?.[0]??"–"}–${g[1]?.[1]??"–"}</strong></span><span>Pts: <strong>${hp}–${ap}</strong></span></div></div>`;
+    return `<div class="saved-match-item"><div class="saved-match-players">${h}: ${esc((m.home[(hi-1)*2]||"P1")+" & "+(m.home[(hi-1)*2+1]||"P2"))}<span>vs ${a}: ${esc((m.away[(ai-1)*2]||"P1")+" & "+(m.away[(ai-1)*2+1]||"P2"))}</span></div><div class="saved-match-games"><span>G1: <strong>${esc(g[0]?.[0]??"–")}–${esc(g[0]?.[1]??"–")}</strong></span><span>G2: <strong>${esc(g[1]?.[0]??"–")}–${esc(g[1]?.[1]??"–")}</strong></span><span>Pts: <strong>${hp}–${ap}</strong></span></div></div>`;
   }).join("") + `</div>`).join("") + `</div>`;
 }
 function renderSavedMatches(){
@@ -1872,8 +1953,8 @@ function populatePrintSheet(){
         const ap=gamePoint(g[0]?.[1],g[0]?.[0])+gamePoint(g[1]?.[1],g[1]?.[0]);
         return `<tr>
           <td class="left"><strong>${h}:</strong> ${esc(playerName("home",hi))} <br><strong>${a}:</strong> ${esc(playerName("away",ai))}</td>
-          <td>${g[0]?.[0]??"___"} – ${g[0]?.[1]??"___"}</td>
-          <td>${g[1]?.[0]??"___"} – ${g[1]?.[1]??"___"}</td>
+          <td>${esc(g[0]?.[0]??"___")} – ${esc(g[0]?.[1]??"___")}</td>
+          <td>${esc(g[1]?.[0]??"___")} – ${esc(g[1]?.[1]??"___")}</td>
           <td><strong>${hp}</strong></td>
           <td><strong>${ap}</strong></td>
         </tr>`;
