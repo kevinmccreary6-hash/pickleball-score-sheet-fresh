@@ -1,2 +1,151 @@
-# pickleball-score-sheet-fresh
-Fresh deployment of the pickleball score sheet
+<p align="center">
+  <img src="docs/images/banner.svg" alt="Cypress Woods Pickleball: who's in, who's playing, and the score" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://cypresswoodspickleball.kevinmccreary6.workers.dev"><b>🎾 Open the app</b></a> &nbsp;·&nbsp;
+  <a href="#-change-something"><b>🪄 Change something</b></a> &nbsp;·&nbsp;
+  <a href="https://cypresswoodspickleball-preview.kevinmccreary6.workers.dev"><b>🧪 Open the preview</b></a> &nbsp;·&nbsp;
+  <a href="#-undo-a-change"><b>⏪ Undo a change</b></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/kevinmccreary6-hash/pickleball-score-sheet-fresh/actions/workflows/publish.yml?query=branch%3Amain"><img src="https://github.com/kevinmccreary6-hash/pickleball-score-sheet-fresh/actions/workflows/publish.yml/badge.svg?branch=main&event=push" alt="Whether the last publish to the live site worked"></a>
+</p>
+
+The app our pickleball teams use to see who can play each week, set the pairs, keep score at the courts and look back at past matches. It works on any phone, and everyone shares one passcode.
+
+| Teams | Who can play | The pairs | The score |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/teams.png" width="200" alt="The list of teams"> | <img src="docs/images/availability.png" width="200" alt="Each player's yes, no or maybe for every week"> | <img src="docs/images/lineup.png" width="200" alt="Choosing three pairs for each side"> | <img src="docs/images/scores.png" width="200" alt="Typing in the scores for each game"> |
+
+<p align="center"><sub>The players in these pictures are made up.</sub></p>
+
+## 🪄 Change something
+
+You don't need to write code. Tell an AI helper what you want in plain words, try the result on a practice copy, and press **Merge** if you like it.
+
+```mermaid
+flowchart LR
+    A["💬 Say what<br/>you want"] --> B["🤖 AI makes a<br/>pull request"]
+    B --> C["🧪 Try it on<br/>the preview"]
+    C -->|"Not quite"| A
+    C -->|"Love it"| D["✅ Merge, and<br/>it's live"]
+```
+
+A **pull request** is a suggested change, waiting for your yes. Nothing reaches the club until it's merged.
+
+> [!IMPORTANT]
+> **Please don't upload files to Cloudflare any more.** The live site now updates itself from this page. An uploaded copy could undo newer fixes, and the next merge would replace it anyway.
+
+### Pick your helper
+
+Any of these works. Open the one you use.
+
+<details>
+<summary><b>GitHub Copilot</b>: nothing to install, works right here</summary>
+
+<br>
+
+1. Open the [**Agents** tab](https://github.com/kevinmccreary6-hash/pickleball-score-sheet-fresh/agents) at the top of this page, or go to [github.com/copilot](https://github.com/copilot) and choose this repository.
+2. Say what you want, and end with **"Open a pull request."** Copilot only opens one if you ask.
+3. When it's done, open its [pull request](https://github.com/kevinmccreary6-hash/pickleball-score-sheet-fresh/pulls) and press **Approve and run workflows** near the bottom. That starts the checks and puts the change on the preview.
+4. Want something different? Write a comment on the pull request that starts with `@copilot`.
+5. If the pull request says it's a draft, press **Ready for review** before you merge.
+
+It reads this project's instructions by itself. [GitHub's guide](https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/kick-off-a-task)
+
+</details>
+
+<details>
+<summary><b>Claude</b>: on the web or your phone, with a paid plan or a trial of one</summary>
+
+<br>
+
+1. Go to [claude.ai/code](https://claude.ai/code), sign in, and connect your GitHub account when it asks.
+2. Choose **pickleball-score-sheet-fresh** under the message box.
+3. Say what you want. When it's done, press **Create PR** if it hasn't opened a pull request already.
+4. Want something different? Keep chatting in the same place.
+
+It reads this project's instructions by itself. [Claude's guide](https://code.claude.com/docs/en/web-quickstart)
+
+</details>
+
+<details>
+<summary><b>Microsoft Copilot</b>: in the desktop app, if yours has a Code tab</summary>
+
+<br>
+
+Copilot Code is new and still reaching people. It needs Microsoft 365 Premium or Pro. If you don't see a **Code** tab, use GitHub Copilot above.
+
+1. Open the Microsoft Copilot app on your computer and choose **Code** on the left.
+2. Connect GitHub from the menu above the message box, and choose this repository.
+3. Start your message with **"Read CLAUDE.md first and follow it."** Then say what you want, and end with **"Open a pull request."**
+4. Want something different? Keep chatting in the same place.
+5. Its pull requests start as drafts, so press **Ready for review** before you merge.
+
+[Microsoft's guide](https://support.microsoft.com/en-us/microsoft-365-copilot/copilot-code-work-with-github)
+
+</details>
+
+<details>
+<summary><b>By hand</b>: for fixing a word or two</summary>
+
+<br>
+
+1. Open [the app's page in the editor](https://github.com/kevinmccreary6-hash/pickleball-score-sheet-fresh/edit/main/cloudflare/static/public/index.html). The whole app is in this one file.
+2. Make your edit and press **Commit changes**.
+3. Choose **Create a new branch and start a pull request**. The other choice goes straight to the live site.
+
+Change only the bit you need. Pasting in a whole older copy would undo newer fixes.
+
+</details>
+
+### Try it, then say yes
+
+1. Wait for the green ticks on the pull request. That takes a few minutes.
+2. Open the [preview](https://cypresswoodspickleball-preview.kevinmccreary6.workers.dev) on your phone. The brown bar at the bottom says which change you're looking at.
+3. Tap anything you like. The players are made up, and nothing you do there touches the club's lists.
+4. Happy? Press **Merge pull request**. The [live app](https://cypresswoodspickleball.kevinmccreary6.workers.dev) updates within minutes.
+
+The preview has its own passcode, which isn't written here. Ask the friend who helped set this up.
+
+### Ideas to start with
+
+Copy one into your helper, or press the link to open it in Claude with everything filled in.
+
+| Idea | What to say | |
+|---|---|---|
+| 🙋 Who's in this week | At the top of the Team screen, show who said yes, no and maybe for the next match, and how many more players we need. | [Start in Claude](https://claude.ai/code?prompt=At%20the%20top%20of%20the%20Team%20screen%2C%20show%20who%20said%20yes%2C%20no%20and%20maybe%20for%20the%20next%20match%2C%20and%20how%20many%20more%20players%20we%20need.%20Read%20CLAUDE.md%20first.%20Open%20a%20pull%20request%2C%20then%20tell%20me%20what%20to%20try%20on%20the%20preview.%20Don%27t%20merge%20it.&repositories=kevinmccreary6-hash/pickleball-score-sheet-fresh) |
+| 📣 Share the result | After a match is saved, add a button that makes a short text summary of the result that I can paste into our group chat. | [Start in Claude](https://claude.ai/code?prompt=After%20a%20match%20is%20saved%2C%20add%20a%20button%20that%20makes%20a%20short%20text%20summary%20of%20the%20result%20that%20I%20can%20paste%20into%20our%20group%20chat.%20Read%20CLAUDE.md%20first.%20Open%20a%20pull%20request%2C%20then%20tell%20me%20what%20to%20try%20on%20the%20preview.%20Don%27t%20merge%20it.&repositories=kevinmccreary6-hash/pickleball-score-sheet-fresh) |
+| 📊 Season stats | On the Saved screen, show each player's games played and games won this season. | [Start in Claude](https://claude.ai/code?prompt=On%20the%20Saved%20screen%2C%20show%20each%20player%27s%20games%20played%20and%20games%20won%20this%20season.%20Read%20CLAUDE.md%20first.%20Open%20a%20pull%20request%2C%20then%20tell%20me%20what%20to%20try%20on%20the%20preview.%20Don%27t%20merge%20it.&repositories=kevinmccreary6-hash/pickleball-score-sheet-fresh) |
+| 🎨 A small tweak | Make the team names bigger on the first screen. | [Start in Claude](https://claude.ai/code?prompt=Make%20the%20team%20names%20bigger%20on%20the%20first%20screen.%20Read%20CLAUDE.md%20first.%20Open%20a%20pull%20request%2C%20then%20tell%20me%20what%20to%20try%20on%20the%20preview.%20Don%27t%20merge%20it.&repositories=kevinmccreary6-hash/pickleball-score-sheet-fresh) |
+
+Not ready to build it? [Write the idea down](https://github.com/kevinmccreary6-hash/pickleball-score-sheet-fresh/issues/new?template=idea.yml) and come back to it.
+
+**Good requests** name the screen, say what you want to see, and mention your phone if it looks wrong there.
+
+## ⏪ Undo a change
+
+1. Open the [list of merged changes](https://github.com/kevinmccreary6-hash/pickleball-score-sheet-fresh/pulls?q=is%3Apr+is%3Amerged) and choose the one you don't want.
+2. Press **Revert** near the bottom, then **Create pull request**.
+3. Merge that one. The app goes back within minutes.
+
+Undoing a change to the app doesn't remove players, scores or saved matches.
+
+## 🛟 Three things to be careful with
+
+- **Never delete `cypresswoodspickleball-static` in Cloudflare.** It looks like a spare copy, but the live app loads its page from it.
+- **Keep real people out of this repository.** No names, phone numbers, emails or passcodes, including in screenshots.
+- **For an extra copy of the club's lists,** press **Export Backup** on the app's first screen. Keep the file somewhere private.
+
+## 🗂️ What's in here
+
+- [`cloudflare/static/public/index.html`](cloudflare/static/public/index.html): the whole app, everything you see and tap
+- [`cloudflare/api/`](cloudflare/api): The part that checks the passcode and saves the data
+- [`cloudflare/checks/`](cloudflare/checks): A robot that uses the app like a club member before each change goes live
+- [`CLAUDE.md`](CLAUDE.md): Instructions the AI helpers follow
+- [`docs/`](docs): The pictures on this page
+- [`cloudflare/README.md`](cloudflare/README.md): Hosting details
+
+The players, scores and passcode aren't in here. They live in a private database on Cloudflare.

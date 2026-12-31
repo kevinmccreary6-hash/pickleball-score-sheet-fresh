@@ -1,0 +1,18 @@
+name: 💡 Idea or problem
+description: Something the app should do, or something that isn't working
+body:
+  - type: markdown
+    attributes:
+      value: "Plain words are perfect. **Anyone may be able to read this**, so leave out real names, phone numbers, emails and passcodes, and check any screenshots for them."
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like, or what went wrong?
+      placeholder: "On the Team screen, show how many people said yes for each week."
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Which screen, and on what phone or computer?
+      placeholder: "Team screen, on an iPhone"
