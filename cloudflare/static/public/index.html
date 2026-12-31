@@ -7,18 +7,25 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#155b43">
+<meta name="theme-color" content="#1b4772">
 <meta name="apple-mobile-web-app-title" content="Pickleball">
 <style>
 :root{
-  --green:#155b43;
-  --green2:#e9f3ee;
+  /* The colours of the club's courts: green surround, blue court, light blue kitchen, yellow ball */
+  --green:#1b6a3c;
+  --green2:#e7f4ea;
+  --navy:#1b4772;
+  --sky:#2bb3e8;
+  --sky2:#e8f5fc;
+  --ball:#e6f04b;
+  --court-img:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 480 220%22%3E%3Crect width=%22480%22 height=%22220%22 fill=%22%234b8b3b%22/%3E%3Crect x=%2240%22 y=%2230%22 width=%22400%22 height=%22160%22 fill=%22%231f558a%22/%3E%3Crect x=%22176%22 y=%2230%22 width=%22128%22 height=%22160%22 fill=%22%232bb3e8%22/%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22%3E%3Crect x=%2240%22 y=%2230%22 width=%22400%22 height=%22160%22/%3E%3Cpath d=%22M176 30v160M304 30v160M40 110h136M304 110h136%22/%3E%3C/g%3E%3Cpath d=%22M240 22v176%22 stroke=%22%230e2a45%22 stroke-width=%225%22/%3E%3Cpath d=%22M240 22v176%22 stroke=%22%23fff%22 stroke-width=%221.5%22 stroke-dasharray=%223 3%22/%3E%3C/svg%3E");
+  --ball-img:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%2219%22 fill=%22%23e6f04b%22/%3E%3Cg fill=%22%231b4772%22%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%222.8%22/%3E%3Ccircle cx=%2220%22 cy=%229.5%22 r=%222.5%22/%3E%3Ccircle cx=%2220%22 cy=%2230.5%22 r=%222.5%22/%3E%3Ccircle cx=%2210.8%22 cy=%2214.6%22 r=%222.5%22/%3E%3Ccircle cx=%2229.2%22 cy=%2214.6%22 r=%222.5%22/%3E%3Ccircle cx=%2210.8%22 cy=%2225.4%22 r=%222.5%22/%3E%3Ccircle cx=%2229.2%22 cy=%2225.4%22 r=%222.5%22/%3E%3C/g%3E%3C/svg%3E");
   --ink:#17231e;
   --muted:#627168;
   --line:#d7e0da;
   --paper:#fff;
-  --bg:#f3f6f4;
-  --blue:#245b87;
+  --bg:#f1f5f7;
+  --blue:#1f5a94;
   --red:#a33b35;
   --red-bg:#fdeeed;
   --amber:#8a5a00;
@@ -30,15 +37,16 @@ html,body{max-width:100%;overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
 
 /* Header */
-header{background:var(--green);color:#fff;padding:max(14px,env(safe-area-inset-top)) max(16px,calc((100% - 1140px)/2),env(safe-area-inset-right)) 14px max(16px,calc((100% - 1140px)/2),env(safe-area-inset-left))}
+header{background:var(--navy);box-shadow:inset 0 -4px var(--sky);color:#fff;padding:max(14px,env(safe-area-inset-top)) max(16px,calc((100% - 1140px)/2),env(safe-area-inset-right)) 14px max(16px,calc((100% - 1140px)/2),env(safe-area-inset-left))}
 .header-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .header-left{min-width:0;flex:1 1 260px}
-header h1{margin:0;font-size:clamp(18px,4.2vw,24px);letter-spacing:.01em;line-height:1.2}
-header p{margin:4px 0 0;color:#dcebe4;font-size:13px}
+header h1{margin:0;font-size:clamp(18px,4.2vw,24px);letter-spacing:.01em;line-height:1.2;padding-left:1.45em;background:var(--ball-img) left center/1.1em no-repeat}
+@media(min-width:681px){body:not(.in-team) header{background:linear-gradient(90deg,var(--navy) calc(100% - 300px),rgba(27,71,114,0) calc(100% - 120px)),var(--court-img) right center/auto 100% no-repeat,var(--navy)}}
+header p{margin:4px 0 0;color:#d6e6f5;font-size:13px}
 .header-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .active-team-pill{background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap}
-.header-btn{background:#fff;color:var(--green);border:0;border-radius:10px;padding:8px 13px;min-height:40px;font:700 13px inherit;cursor:pointer;touch-action:manipulation}
-.header-btn:hover{background:#f0f6f3}
+.header-btn{background:#fff;color:var(--navy);border:0;border-radius:10px;padding:8px 13px;min-height:40px;font:700 13px inherit;cursor:pointer;touch-action:manipulation}
+.header-btn:hover{background:var(--sky2)}
 
 main{max-width:1140px;margin:14px auto;padding:0 max(12px,env(safe-area-inset-right)) max(44px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
@@ -58,10 +66,10 @@ input.dup{border:2px solid var(--red);background:var(--red-bg)}
 .foot-btn{background:none;border:0;color:var(--green);text-decoration:underline;font-size:14px;min-height:44px;padding:8px 14px}
 
 /* Tabs */
-.tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch}
-.tab{background:transparent;color:var(--muted);border-radius:8px 8px 0 0;padding:11px 12px;white-space:nowrap;flex:1 1 auto;text-align:center;min-height:44px;font-size:13.5px}
+.tabs{display:flex;gap:4px;margin-bottom:14px;padding:4px;background:#dfe8ee;border-radius:14px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab{background:transparent;color:#4a5a66;border-radius:10px;padding:11px 12px;white-space:nowrap;flex:1 1 auto;text-align:center;min-height:44px;font-size:13.5px}
 .tab .short,#swapHomeAwayBtn .short{display:none}
-.tab.active{background:#fff;color:var(--green);box-shadow:inset 0 -3px var(--green);font-weight:750}
+.tab.active{background:#fff;color:var(--navy);box-shadow:0 1px 4px #1b477233,inset 0 -3px var(--sky);font-weight:750}
 
 /* Cards & Panels */
 .panel,.sheet{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 2px 10px #153c2b0a}
@@ -80,7 +88,9 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .hub-header h2{margin:0;font-size:21px;color:var(--ink)}
 .hub-header p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
 .team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.team-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fcfdfd;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 8px rgba(21,91,67,0.04)}
+.team-card{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;padding:24px 16px 16px;background:#fff;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 10px #1b477214}
+/* A little court along the top of each team */
+.team-card::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:linear-gradient(90deg,#1f558a 0 36%,#fff 36% 37%,var(--sky) 37% 63%,#fff 63% 64%,#1f558a 64%)}
 .team-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .team-card-club{font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:750;color:var(--muted)}
 .team-card-name{margin:2px 0 4px;font-size:19px;font-weight:800;color:var(--ink)}
@@ -98,14 +108,20 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .pair-row{display:flex;align-items:stretch;gap:8px}
 .pair-code{display:flex;align-items:center;justify-content:center;min-width:48px;padding:0 8px;border-radius:8px;background:var(--green2);color:var(--green);font-weight:800;font-size:14px;border:1px solid var(--line);margin-top:24px}
 .pair-inputs-col{flex:1;display:flex;flex-direction:column;min-width:0}
+#awayPairs .pair-code{background:var(--sky2);color:var(--blue);border-color:#bfd9ee}
+.panel h3.visitor{color:var(--blue)}
+#homeTeam{border-left:5px solid var(--green)}
+#awayTeam{border-left:5px solid var(--blue)}
 .pair strong.pair-title{display:block;text-align:center;margin-bottom:6px;color:var(--green);font-size:14px}
 .pair-inputs{display:flex;flex-direction:column;gap:8px;min-width:0}
 .hint{font-size:12.5px;color:var(--muted);margin:7px 0 0;line-height:1.4}
 .round{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0}
-.roundhead{background:var(--green2);padding:10px 13px;font-weight:750;font-size:15px;color:var(--green);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.roundhead{background:var(--navy);padding:10px 13px;font-weight:750;font-size:15px;color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .round-team-badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.round-team-badge{background:#fff;border:1px solid var(--line);border-radius:7px;padding:3px 9px;font-size:12px;font-weight:700;color:var(--ink)}
+.round-team-badge{background:#fff;border:0;border-radius:7px;padding:3px 9px;font-size:12px;font-weight:700;color:var(--ink)}
 .round-team-badge span{color:var(--muted);font-weight:600;margin-right:4px;text-transform:uppercase;font-size:12px;letter-spacing:.03em}
+.round-team-badge:first-child span,.sublabels span:first-child,.mobile-side-labels span:first-child{color:var(--green)}
+.round-team-badge:last-child span,.sublabels span:last-child,.mobile-side-labels span:last-child{color:var(--blue)}
 .match{display:grid;grid-template-columns:minmax(220px,1.65fr) repeat(2,minmax(112px,.82fr)) minmax(88px,.6fr) minmax(88px,.6fr);gap:8px;align-items:center;padding:11px 13px;border-top:1px solid var(--line)}
 .match:first-of-type{border-top:0}
 .matchhead{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;background:#fbfcfb;align-items:end}
@@ -117,9 +133,11 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .teams{display:flex;align-items:center;gap:12px;font-weight:650;font-size:14.5px;overflow-wrap:anywhere}
 .teams .vs-stack{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;line-height:1.15}
 .teams .vs-stack .code{font-weight:800;color:var(--green);font-size:13.5px}
+.teams .vs-stack .code:last-child{color:var(--blue)}
 .teams .vs-stack .vs-word{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:1px 0}
-.teams .vs-names{display:flex;flex-direction:column;justify-content:center;gap:4px;font-weight:500;font-size:13px;color:var(--ink);line-height:1.3;border-left:2px solid var(--line);padding-left:10px}
-.teams .vs-names span:last-child{color:var(--muted)}
+.teams .vs-names{display:flex;flex-direction:column;justify-content:center;gap:4px;font-weight:550;font-size:14px;color:var(--ink);line-height:1.3}
+.teams .vs-names span{border-left:4px solid var(--green);padding-left:8px}
+.teams .vs-names span:last-child{border-color:var(--blue)}
 
 .mobile-game-label,.mobile-side-labels{display:none}
 .scorebox{text-align:center}
@@ -128,8 +146,13 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .score-err-msg{display:none;color:var(--red);font-size:12px;font-weight:700;margin-top:3px}
 .scorebox.has-error .score-err-msg{display:block}
 .scorepair{display:flex;gap:6px}
-.scorepair input{min-width:0;flex:1 1 0;padding:10px 4px;min-height:48px}
+.scorepair input{min-width:0;flex:1 1 0;padding:10px 4px;min-height:48px;border-bottom:3px solid var(--green)}
+.scorepair input[data-side="1"]{border-bottom-color:var(--blue)}
+/* The side that won the game is filled in */
+.scorepair input.score-win{background:var(--green);border-color:var(--green);color:#fff}
+.scorepair input.score-win[data-side="1"]{background:var(--blue);border-color:var(--blue)}
 .points,.ptsHome,.ptsAway{font-weight:750;text-align:center;color:var(--green);font-variant-numeric:tabular-nums}
+.match .ptsAway{color:var(--blue)}
 .matchhead .ptsHome,.matchhead .ptsAway{color:var(--muted);font-weight:700}
 
 /* Roster & 12-Week Availability Matrix */
@@ -150,13 +173,14 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .badge.inactive{background:#f0f3f1;color:var(--muted);border-color:var(--line)}
 .week-loc-btn{display:inline-flex;align-items:center;justify-content:center;min-height:22px;padding:1px 6px;margin-top:4px;border-radius:5px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;width:54px}
 .week-loc-btn.loc-H{background:var(--green2);color:var(--green);border-color:#2d8a64}
-.week-loc-btn.loc-A{background:#e8f1f8;color:var(--blue);border-color:#7ba8cc}
+.week-loc-btn.loc-A{background:var(--sky2);color:var(--blue);border-color:#7ba8cc}
 .week-loc-btn.loc-B{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-border)}
 .avail-legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:10px;background:#f8fbf9;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 .legend-pill{display:inline-flex;align-items:center;gap:5px;font-weight:700;padding:2px 8px;border-radius:6px;font-size:12px}
-.legend-pill.yes{background:var(--green2);color:var(--green);border:1px solid #b8d8c8}
-.legend-pill.no{background:var(--red-bg);color:var(--red);border:1px solid #e7b8b5}
-.legend-pill.maybe{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border)}
+.legend-pill{border:1px solid transparent}
+.legend-pill.loc-H{background:var(--green2);color:var(--green);border-color:#2d8a64}
+.legend-pill.loc-A{background:var(--sky2);color:var(--blue);border-color:#7ba8cc}
+.legend-pill.loc-B{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-border)}
 .legend-pill.blank{background:#fff;color:var(--muted);border:1px solid var(--line)}
 .weeks-control{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}
 .weeks-control label{margin:0;font-size:12.5px;color:var(--green);white-space:nowrap}
@@ -192,9 +216,11 @@ table.avail-table tfoot td.player-col{background:#f3f8f5}
   display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;transition:transform .08s,background .12s
 }
 .avail-btn:active{transform:scale(0.94)}
-.avail-btn.yes{background:var(--green2);color:var(--green);border-color:#2d8a64}
-.avail-btn.no{background:var(--red-bg);color:var(--red);border-color:#d26b64}
-.avail-btn.maybe{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-border)}
+.avail-btn:not(.yes):not(.no):not(.maybe){color:#a3b0a9;border-color:#e3e9e5}
+.avail-btn.yes,.legend-pill.yes{background:#238a4b;color:#fff;border-color:#238a4b}
+.avail-btn.no,.legend-pill.no{background:#c4473d;color:#fff;border-color:#c4473d}
+.avail-btn.maybe,.legend-pill.maybe{background:#f6c343;color:#3d2a00;border-color:#e0aa1f}
+.avail-btn{font-size:14px}
 
 .avail-key{background:#eef5f1;border-top:2px solid var(--line)}
 table.avail-table td.avail-key{text-align:left;padding:8px 10px}
@@ -210,6 +236,11 @@ table.avail-table td.avail-key{text-align:left;padding:8px 10px}
 .totalval{font-size:28px;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
 .totalitem{text-align:center}
 .totalitem span{display:block;color:var(--muted);font-size:12px}
+#scoresPanel .totals{background:var(--navy);border-color:var(--navy);justify-content:center}
+#scoresPanel .totalitem{flex:1 1 0;min-width:0}
+#scoresPanel .totalitem span{color:#d6e6f5;font-size:13px;font-weight:650;overflow-wrap:anywhere}
+#scoresPanel .totalval{color:#fff;font-size:40px;line-height:1.15;display:inline-block;padding:0 14px;border-bottom:4px solid #63c987}
+#scoresPanel #awayTotal{border-color:var(--sky)}
 .statusbox{min-width:165px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12px 18px;border-radius:11px;border:2px solid var(--line);background:#f8fbf9;text-align:center}
 .statusbox span{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
 .statusbox strong{font-size:22px;font-weight:800;letter-spacing:.04em;margin-top:2px}
@@ -220,7 +251,7 @@ table.avail-table td.avail-key{text-align:left;padding:8px 10px}
 .check{margin-top:10px;color:var(--muted);font-size:13px}
 .check.good{color:var(--green);font-weight:700}
 .check.bad{color:var(--red);font-weight:700}
-.note{background:#fff8e8;border:1px solid #f0dfb5;color:#6b5524;border-radius:9px;padding:11px 13px;font-size:13px;margin-bottom:14px}
+.note{background:var(--sky2);border:1px solid #bfe2f4;color:#1d4566;border-radius:9px;padding:11px 13px;font-size:13px;margin-bottom:14px}
 .nav-row{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
 .hidden{display:none!important}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 8px}
@@ -274,6 +305,10 @@ table.saved-table tr:last-child td{border-bottom:0}
 .short-view .modal-card h3{display:none}
 .short-view .modal-actions{padding:5px 20px}
 
+/* Sign-in: a court from above */
+.gate-court{height:104px;margin:-22px -22px 16px;border-radius:13px 13px 0 0;background:var(--court-img) center/cover}
+@media(max-height:560px){.gate-court{display:none}}
+
 /* Toast */
 .toast{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#17231e;color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,0.25);z-index:200;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
@@ -308,7 +343,7 @@ table.print-table tr:last-child td{border-bottom:0}
   .matchhead{display:none}
   .match{grid-template-columns:1fr 1fr;gap:10px;padding:13px 12px;align-items:start}
   .match .teams{grid-column:1 / -1;font-size:15px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
-  .mobile-game-label{display:block;font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.05em;color:var(--green);margin-bottom:4px}
+  .mobile-game-label{display:block;font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.05em;color:#4a5a66;margin-bottom:4px}
   .mobile-side-labels{display:flex;gap:6px;font-size:12px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:-.02em;margin-bottom:3px}
   .mobile-side-labels span{flex:1 1 0;text-align:center}
   .scorebox input{min-height:50px;font-size:19px}
@@ -347,8 +382,8 @@ table.print-table tr:last-child td{border-bottom:0}
   .in-team .header-right{width:100%;justify-content:space-between;flex-wrap:nowrap}
   .in-team .active-team-pill{overflow:hidden;text-overflow:ellipsis}
   .in-team .header-btn{flex-shrink:0}
-  .in-team main{margin-top:6px}
-  .tabs{gap:2px;margin-bottom:8px}
+  .in-team main{margin-top:4px}
+  .tabs{gap:2px;margin-bottom:6px;padding:3px}
   .tab{padding:10px 4px;font-size:15px}
   .tab .long{display:none}
   .tab .short{display:inline}
@@ -364,7 +399,7 @@ table.print-table tr:last-child td{border-bottom:0}
   .ha-toggle button{padding:7px 10px}
   #swapHomeAwayBtn .long{display:none}
   #swapHomeAwayBtn .short{display:inline}
-  #scoresPanel,#setupPanel{display:flex;flex-direction:column;padding-top:10px}
+  #scoresPanel,#setupPanel{display:flex;flex-direction:column;padding-top:9px}
   #scoresPanel .toolbar,#setupPanel .toolbar{order:1;margin:16px 0 0}
   #scoresPanel #printBtn,#scoresPanel #saveBtn{display:none}
   .round{margin:4px 0 12px}
@@ -401,7 +436,7 @@ table.print-table tr:last-child td{border-bottom:0}
   <div class="header-inner">
     <div class="header-left">
       <h1>Cypress Woods Pickleball · Match Hub</h1>
-      <p id="headerSubtitle">Shared multi-team score sheet, weekly availability &amp; match archive.</p>
+      <p id="headerSubtitle">Naples, Florida · Score sheets, weekly availability &amp; saved matches</p>
     </div>
     <div class="header-right hidden" id="headerTeamControls">
       <span class="active-team-pill" id="activeTeamPill">Cypress Woods · Men's 3.5</span>
@@ -462,7 +497,7 @@ table.print-table tr:last-child td{border-bottom:0}
       </div>
       <h3>Home team players</h3>
       <div class="pairs" id="homePairs"></div>
-      <h3>Visitor team players</h3>
+      <h3 class="visitor">Visitor team players</h3>
       <div class="pairs" id="awayPairs"></div>
       <div id="dupMsg" class="dup-msg hidden" role="status"></div>
       <p class="hint">Select players from this team's Players List or type any name directly. Six players per team, arranged in three pairs.</p>
@@ -515,9 +550,9 @@ table.print-table tr:last-child td{border-bottom:0}
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
               <span class="legend-pill blank">— Unset</span>
-              <span class="legend-pill yes">Home</span>
-              <span class="legend-pill" style="background:#e8f1f8;color:var(--blue);border:1px solid #7ba8cc">Away</span>
-              <span class="legend-pill maybe">Bye</span>
+              <span class="legend-pill loc-H">Home</span>
+              <span class="legend-pill loc-A">Away</span>
+              <span class="legend-pill loc-B">Bye</span>
             </div>
           </div>
           <div class="weeks-control" style="margin-left:0">
@@ -757,16 +792,18 @@ table.print-table tr:last-child td{border-bottom:0}
 <div id="toast" class="toast"></div>
 <div id="unsentNote" class="unsent-note hidden" role="status">Not saved yet: no connection. Your changes are kept on this device and will send by themselves.</div>
 
-<div id="cwGate" style="position:fixed;inset:0;z-index:9999;background:#f3f6f4;display:flex;align-items:center;justify-content:center;padding:16px">
-  <form id="cwGateForm" style="background:#fff;border:1px solid #d7e0da;border-radius:14px;padding:22px;max-width:380px;width:100%;box-shadow:0 6px 24px rgba(0,0,0,.06)">
-    <h2 style="margin:0 0 6px;color:#155b43;font-size:20px">Cypress Woods Pickleball</h2>
+<div id="cwGate" style="position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px">
+  <form id="cwGateForm" style="background:#fff;border:1px solid #d7e0da;border-radius:14px;padding:22px;max-width:380px;width:100%;max-height:100%;overflow:auto;box-shadow:0 8px 28px #1b477226">
+    <div class="gate-court" aria-hidden="true"></div>
+    <h2 style="margin:0;color:var(--navy);font-size:20px;padding-left:1.45em;background:var(--ball-img) left center/1.1em no-repeat">Cypress Woods Pickleball</h2>
+    <p style="margin:0 0 10px;color:#627168;font-size:13px">Naples, Florida</p>
     <p id="cwGateMsg" style="margin:0 0 14px;color:#627168;font-size:14px">Loading…</p>
     <div id="cwGateFields" class="hidden">
       <input type="text" name="username" autocomplete="username" value="Cypress Woods Pickleball" readonly tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none">
       <div id="cwCurWrap" class="hidden" style="margin-bottom:10px"><label for="cwCur">Current passcode</label><input id="cwCur" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="current-password"></div>
       <div style="margin-bottom:10px"><label for="cwPass" id="cwPassLabel">Club passcode</label><input id="cwPass" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="current-password"></div>
       <div id="cwPass2Wrap" class="hidden" style="margin-bottom:10px"><label for="cwPass2">Type it again</label><input id="cwPass2" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="new-password"></div>
-      <label style="display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 4px;font-size:15px;cursor:pointer"><input type="checkbox" id="cwShow" style="width:22px;height:22px;min-height:0;margin:0;accent-color:#155b43"> Show passcode</label>
+      <label style="display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 4px;font-size:15px;cursor:pointer"><input type="checkbox" id="cwShow" style="width:22px;height:22px;min-height:0;margin:0;accent-color:#1b6a3c"> Show passcode</label>
       <div id="cwGateErr" style="color:#a33b35;font-size:13.5px;min-height:18px;margin-bottom:8px"></div>
       <div style="display:flex;gap:8px"><button type="submit" id="cwGateBtn" style="flex:1">Enter</button><button type="button" id="cwGateCancel" class="secondary hidden">Cancel</button></div>
     </div>
@@ -1352,7 +1389,7 @@ function updateHeaderUI(){
   if(!team){
     document.body.classList.remove("in-team");
     $("headerTeamControls").classList.add("hidden");
-    $("headerSubtitle").textContent = "Shared multi-team score sheet, weekly availability & match archive.";
+    $("headerSubtitle").textContent = "Naples, Florida · Score sheets, weekly availability & saved matches";
     return;
   }
   document.body.classList.add("in-team");
@@ -1578,6 +1615,8 @@ function updateInputErrorState(inp){
     el.classList.toggle("score-invalid", bad);
     if(outOfRange) anyInvalid = true;
   });
+  const num = v=>v===""?null:Number(v);
+  inputs.forEach((el,i)=>el.classList.toggle("score-win", !anyInvalid && gamePoint(num(i?v1:v0), num(i?v0:v1))===1));
   const errEl = box.querySelector(".score-err-msg");
   if(errEl) errEl.textContent = bothEleven ? "Both scores cannot be 11" : "Max score is 11";
   box.classList.toggle("has-error", anyInvalid);
