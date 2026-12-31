@@ -1,0 +1,23 @@
+{
+  // The live site: https://cypresswoodspickleball.kevinmccreary6.workers.dev
+  // Mirrors the settings in Cloudflare as of 2026-12-31.
+  "name": "cypresswoodspickleball",
+  "account_id": "41a575be33a951ef903757cd422df34e",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  // The page itself is served by the "-static" Worker (see ../static).
+  "services": [
+    { "binding": "ASSETS", "service": "cypresswoodspickleball-static" }
+  ],
+  // The club's real data.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cypresswoodspickleball",
+      "database_id": "fad59f99-6a42-4682-8ed4-ad221fe1dafd"
+    }
+  ]
+}
