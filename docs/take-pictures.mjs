@@ -70,6 +70,20 @@ try {
     if (tab === "roster") await p.locator(".player-table-wrap").evaluate(e => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 60));
     await shot(name);
   }
+  await p.click("#addHomeBtn");
+  await p.locator("#homeHelpList details").first().evaluate(e => { e.open = true; });
+  await shot("home-screen");
+  await p.click("#homeHelpClose");
+  await p.click("#ideasBtn");
+  for (const [idea, name] of [["Show who still owes a yes or no for this week", "Blake Sample"], ["Bigger numbers on the score sheet", "Casey Sample"]]) {
+    await p.fill("#ideaText", idea);
+    await p.fill("#ideaName", name);
+    await p.click('#ideasBackdrop button[type="submit"]');
+  }
+  await p.locator(".toast.show").waitFor({ state: "detached" });
+  await p.fill("#ideaName", "");
+  await p.locator("#ideasTitle").evaluate(e => { e.scrollIntoView(); document.activeElement.blur(); });
+  await shot("ideas");
 } finally {
   await browser?.close();
   if (server?.pid) try { process.kill(-server.pid, "SIGTERM"); } catch {}
