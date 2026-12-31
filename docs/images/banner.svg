@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" role="img" aria-label="Cypress Woods Pickleball Match Hub">
+  <defs><clipPath id="r"><rect width="1200" height="340" rx="22"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="1200" height="340" fill="#155b43"/>
+    <g transform="translate(690 -40) skewX(-14)">
+      <rect x="60" y="0" width="620" height="420" fill="#2b7a9b"/>
+      <rect x="262" y="0" width="176" height="420" fill="#1d6a4f"/>
+      <g stroke="#fff" stroke-width="6" fill="none" opacity=".92"><path d="M60 0V420M262 0V420M438 0V420M60 210H262M438 210H700"/></g>
+      <path d="M350 0V420" stroke="#fff" stroke-width="5" stroke-dasharray="3 9"/>
+    </g>
+    <path d="M735 262Q850 70 985 118" fill="none" stroke="#e6f04b" stroke-width="5" stroke-dasharray="2 17" stroke-linecap="round" opacity=".9"/>
+    <g transform="translate(1035 140)">
+      <ellipse cx="10" cy="96" rx="56" ry="10" fill="#0b3325" opacity=".35"/>
+      <circle r="62" fill="#e6f04b"/>
+      <g fill="#155b43"><circle r="9"/><circle cy="-34" r="8"/><circle cy="34" r="8"/><circle cx="-30" cy="-17" r="8"/><circle cx="30" cy="-17" r="8"/><circle cx="-30" cy="17" r="8"/><circle cx="30" cy="17" r="8"/></g>
+    </g>
+    <g font-family="system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif" fill="#fff">
+      <text x="60" y="132" font-size="58" font-weight="800">Cypress Woods</text>
+      <text x="60" y="198" font-size="58" font-weight="800" fill="#e6f04b">Pickleball</text>
+      <text x="60" y="256" font-size="26" fill="#dcebe4">Who's in, who's playing, and the score.</text>
+    </g>
+  </g>
+</svg>
