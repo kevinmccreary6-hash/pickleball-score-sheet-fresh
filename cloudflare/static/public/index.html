@@ -56,7 +56,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 label{display:block;font-weight:650;font-size:13px;color:#425149;margin-bottom:5px}
-input,select,textarea{width:100%;min-width:0;border:1px solid #cbd7cf;border-radius:9px;padding:11px 12px;min-height:46px;font:16px/1.3 inherit;color:var(--ink);background:#fff}
+input,select,textarea{width:100%;min-width:0;border:1px solid #cbd7cf;border-radius:9px;padding:11px 12px;min-height:46px;font-family:inherit;font-size:16px;line-height:1.3;color:var(--ink);background:#fff}
 textarea{min-height:80px;resize:vertical}
 input[type=number]::-webkit-inner-spin-button,
 input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -185,6 +185,9 @@ table.avail-table tfoot td.player-col{background:#f3f8f5}
 .avail-btn.no{background:var(--red-bg);color:var(--red);border-color:#d26b64}
 .avail-btn.maybe{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-border)}
 
+.avail-key{background:#eef5f1;border-top:2px solid var(--line)}
+table.avail-table td.avail-key{text-align:left;padding:8px 10px}
+.avail-key-in{position:sticky;left:10px;width:max-content;max-width:calc(100vw - 50px);display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:var(--green)}
 .sum-col{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;padding:8px 8px!important}
 .sum-y{color:var(--green)}.sum-n{color:var(--red)}.sum-m{color:var(--amber)}
 .notes-input{min-width:170px;min-height:38px;padding:6px 8px;font-size:13px;border-radius:7px}
@@ -250,14 +253,21 @@ table.saved-table tr:last-child td{border-bottom:0}
 .saved-empty{padding:22px;text-align:center;color:var(--muted);font-size:14px}
 
 /* Modal */
-.modal-backdrop{position:fixed;inset:0;background:rgba(15,25,20,0.52);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
-.modal-card{background:#fff;border-radius:14px;border:1px solid var(--line);max-width:520px;width:100%;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.2);max-height:90vh;overflow-y:auto}
+.modal-backdrop{position:fixed;left:0;right:0;top:var(--vv-top,0px);height:var(--vv-height,100%);background:rgba(15,25,20,0.52);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal-card{background:#fff;border-radius:14px;border:1px solid var(--line);max-width:520px;width:100%;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,0.2);max-height:100%;overflow-y:auto;scroll-padding:12px 0 90px}
 .modal-card h3{margin:0 0 12px;font-size:19px;color:var(--green)}
-.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:-20px;margin:16px -20px -20px;padding:12px 20px;background:#fff;border-top:1px solid var(--line)}
+/* Very little room, such as a sideways phone with the keyboard open */
+.short-view .modal-backdrop{padding:4px 12px}
+.short-view .modal-card{padding-top:8px;scroll-padding:4px 0 62px}
+.short-view .modal-card h3{display:none}
+.short-view .modal-actions{padding:5px 20px}
 
 /* Toast */
 .toast{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#17231e;color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,0.25);z-index:200;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
+
+.unsent-note{position:fixed;top:max(8px,env(safe-area-inset-top));left:12px;right:12px;margin:auto;max-width:480px;background:var(--amber-bg);color:#5f3e00;border:1px solid var(--amber-border);border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:650;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.16);z-index:90;pointer-events:none}
 
 /* Print Sheet Styles */
 .printmeta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:2px solid #155b43;padding-bottom:8px;margin-bottom:12px;font-size:13px}
@@ -304,10 +314,25 @@ table.print-table tr:last-child td{border-bottom:0}
   .team-details-actions{flex-direction:column-reverse}
   .team-details-actions button{width:100%}
 }
+/* Touch screens: big enough to tap, and 16px text so iPhones don't zoom in */
+@media(max-width:680px),(pointer:coarse){
+  .team-details-card input,.weeks-control input,.week-label-input,.notes-input,.saved-controls input{font-size:16px;min-height:44px}
+  .player-table-wrap{max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow:auto}
+  table.avail-table{border-collapse:separate;border-spacing:0}
+  table.avail-table thead{position:sticky;top:0;z-index:4;background:#f8fbf9}
+  table.avail-table th,table.avail-table td{padding:5px 3px}
+  .week-label-input{width:50px;padding:3px 1px}
+  .week-loc-btn{width:50px;min-height:44px;margin-top:0;padding:1px 2px;font-size:12px;letter-spacing:0}
+}
+@media(max-width:680px){
+  .player-table-wrap{margin:0 -14px;border-left:0;border-right:0;border-radius:0}
+  table.avail-table th.player-col,table.avail-table td.player-col{min-width:100px;max-width:100px;padding:5px 6px 5px 10px;white-space:normal;overflow-wrap:anywhere}
+  table.avail-table td.player-name span{display:none}
+}
 @media print{
   @page{size:letter portrait;margin:0.35in}
   body{background:#fff;font:12px/1.3 Arial,sans-serif;color:#111}
-  header,.toolbar,.tabs,.note,footer,.screen-only,#hubPanel,#teamWorkspace,#modalBackdrop,#playerModalBackdrop,.toast{display:none!important}
+  header,.toolbar,.tabs,.note,footer,.screen-only,#hubPanel,#teamWorkspace,#modalBackdrop,#playerModalBackdrop,.toast,.unsent-note{display:none!important}
   main{max-width:none;margin:0;padding:0}
   #printSheet{display:block!important;border:0;box-shadow:none;border-radius:0;padding:0;margin:0}
 }
@@ -395,7 +420,7 @@ table.print-table tr:last-child td{border-bottom:0}
         <button id="saveBtn" type="button" class="secondary">Save match</button>
         <button id="exportBtn" type="button" class="secondary">Export match</button>
         <button id="resetBtn" type="button" class="danger">Clear sheet</button>
-        <span class="status" id="saveStatus">Ready · changes save automatically</span>
+        <span class="status" id="saveStatus" role="status">Changes save automatically</span>
       </div>
       <h2>Enter match scores</h2>
       <p class="hint">Please enter each team's scores for all matches and games (0–11). If scores are greater than 11 or 2 scores equal 11, they are flagged in RED.</p>
@@ -677,6 +702,7 @@ table.print-table tr:last-child td{border-bottom:0}
 </div>
 
 <div id="toast" class="toast"></div>
+<div id="unsentNote" class="unsent-note hidden" role="status">Not saved yet: no connection. Your changes are kept on this device and will send by themselves.</div>
 
 <div id="cwGate" style="position:fixed;inset:0;z-index:9999;background:#f3f6f4;display:flex;align-items:center;justify-content:center;padding:16px">
   <form id="cwGateForm" style="background:#fff;border:1px solid #d7e0da;border-radius:14px;padding:22px;max-width:380px;width:100%;box-shadow:0 6px 24px rgba(0,0,0,.06)">
@@ -694,14 +720,149 @@ table.print-table tr:last-child td{border-bottom:0}
 <script>
 /* ---- Cloud storage layer: keeps a copy in memory, saves every change to the shared database ---- */
 const CW = (() => {
-  const mem = {}, ver = {}, dirty = {}, inflight = {}, timers = {};
+  // mem: newest value here. srv/ver: what the server last had. norm: srv the way the app tidies it.
+  // view: what the app is holding on screen, and viewOf: the mem value it came from.
+  const mem = {}, ver = {}, dirty = {}, inflight = {}, timers = {}, srv = {}, norm = {}, view = {}, viewOf = {}, tried = {}, stashed = {};
+  const now = k => (k in mem ? mem[k] : null);
+  const put = (k, v) => { if (v === null) delete mem[k]; else mem[k] = v; };
+  const setServer = (k, v, n) => { if (srv[k] !== v) delete norm[k]; srv[k] = v; ver[k] = n; };
   let mode = "login", started = false, pendingRemote = false;
   const el = id => document.getElementById(id);
   const toast = m => { try { showToast(m); } catch {} };
   const busy = () => Object.keys(dirty).length > 0 || Object.keys(inflight).length > 0;
 
+  /* ---- Combining two people's changes to the same item ----
+     b = before either change, t = theirs (now on the server), m = mine. Different spots: both kept. Same spot: mine. */
+  const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+  const blank = v => v === undefined || v === null || v === "";
+  function same(a, b) {
+    if (blank(a) && blank(b)) return true;
+    if (Array.isArray(a) && Array.isArray(b)) { for (let i = Math.max(a.length, b.length); i--;) if (!same(a[i], b[i])) return false; return true; }
+    if (isObj(a) && isObj(b)) return [...new Set([...Object.keys(a), ...Object.keys(b)])].every(k => same(a[k], b[k]));
+    return a === b;
+  }
+  function merge3(b, t, m) {
+    if (Array.isArray(t) && Array.isArray(m)) {
+      const o = Array.isArray(b) ? b : [];
+      const len = !Array.isArray(b) ? Math.max(t.length, m.length) : m.length !== o.length ? m.length : t.length;
+      return Array.from({ length: len }, (_, i) => { const v = merge3(o[i], t[i], m[i]); return v === undefined ? null : v; });
+    }
+    if (isObj(t) && isObj(m)) {
+      const o = isObj(b) ? b : {}, out = {};
+      for (const k of new Set([...Object.keys(t), ...Object.keys(m)])) { const v = merge3(o[k], t[k], m[k]); if (v !== undefined) out[k] = v; }
+      return out;
+    }
+    return same(m, b) ? t : m;
+  }
+  const pairById = (b, l) => b.map(x => l.find(y => y.id === x.id));
+  const nameOf = p => `${p.first || ""} ${p.last || ""}`.trim().toLowerCase();
+  // Players have no id, so match by name, then by enough shared details to recognise a corrected name.
+  function pairPlayers(b, l, namesOnly) {
+    const found = b.map(() => undefined), taken = new Set(), opts = [];
+    b.forEach((x, i) => l.forEach((y, j) => {
+      const eq = f => !blank(x[f]) && same(x[f], y[f]);
+      const extra = (eq("first") ? 2 : 0) + (eq("last") ? 2 : 0) + (eq("cell") ? 3 : 0) + (eq("email") ? 3 : 0) + ((x.avail || []).some(v => v) && eq("avail") ? 2 : 0);
+      const score = nameOf(x) === nameOf(y) ? 100 + extra : namesOnly ? 0 : extra;
+      if (score >= 3) opts.push([score, i, j]);
+    }));
+    opts.sort((p, q) => q[0] - p[0]);
+    for (const [, i, j] of opts) if (!found[i] && !taken.has(j)) { found[i] = l[j]; taken.add(j); }
+    return found;
+  }
+  // keepEdited: if one person removed an entry the other was editing, it stays.
+  function mergeList(b, t, m, pair, keepEdited, newFirst) {
+    const inT = pair(b, t), inM = pair(b, m), out = [];
+    const newT = t.filter(x => !inT.includes(x)), newM = m.filter(x => !inM.includes(x));
+    const twin = pair(newT, newM, true);
+    for (const x of t) {
+      const i = inT.indexOf(x);
+      if (i < 0) { const y = twin[newT.indexOf(x)]; out.push(y ? merge3(undefined, x, y) : x); }
+      else if (inM[i]) out.push(merge3(b[i], x, inM[i]));
+      else if (keepEdited && !same(b[i], x)) out.push(x);
+    }
+    b.forEach((x, i) => { if (!inT[i] && inM[i] && keepEdited && !same(x, inM[i])) out.push(inM[i]); });
+    const added = newM.filter(x => !twin.includes(x));
+    return newFirst ? [...added, ...out] : [...out, ...added];
+  }
+  const swapSides = d => ({ ...d, role: d.role === "away" ? "home" : "away", homeTeam: d.awayTeam, awayTeam: d.homeTeam, home: d.away, away: d.home, scores: (d.scores || []).map(x => (x || []).map(g => [g?.[1] ?? null, g?.[0] ?? null])) });
+  function mergeSheet(b, t, m) {
+    b = b || {};
+    // Loading a saved match replaces the whole sheet, so don't mix two matches together.
+    if (m.id && m.id !== b.id) return m;
+    if (t.id && t.id !== b.id) return t;
+    // If one person tapped Swap, the other's entries must follow their team to the other side.
+    const sides = d => [d.homeTeam, d.awayTeam, d.home, d.away];
+    const swapped = d => d.role !== b.role && !same(sides(d), sides(b)) && same(sides(d), sides(swapSides(b)));
+    const mine = swapped(m), theirs = swapped(t);
+    if (mine && !theirs) return merge3(swapSides(b), swapSides(t), m);
+    if (theirs && !mine) return merge3(swapSides(b), t, swapSides(m));
+    return merge3(b, t, m);
+  }
+  function merge(k, base, theirs, mine) {
+    if (mine === base || mine === theirs) return theirs;
+    if (theirs === base) return mine;
+    if (mine === null) return theirs; // I deleted it, but someone has changed it since
+    if (theirs === null) return mine;
+    try {
+      const b = base === null ? undefined : JSON.parse(base), t = JSON.parse(theirs), m = JSON.parse(mine), l = v => (Array.isArray(v) ? v : []);
+      const out = k.startsWith("cwRoster_") ? mergeList(l(b), l(t), l(m), pairPlayers, true)
+        : k.startsWith("cwArchive_") ? mergeList(l(b), l(t), l(m), pairById, false, true).slice(0, 50)
+        : k === "cwPickleballTeams_v1" ? mergeList(l(b), l(t), l(m), pairById, false)
+        : k.startsWith("cwDraft_") && isObj(t) && isObj(m) ? mergeSheet(b, t, m)
+        : merge3(b, t, m);
+      return same(out, t) ? theirs : JSON.stringify(out);
+    } catch { return mine; }
+  }
+
+  /* ---- Unsent changes are also kept on this device until the server has them ---- */
+  const STASH = "cwUnsent:";
+  function stash(k) {
+    try { localStorage.setItem(STASH + k, stashed[k] = JSON.stringify({ value: now(k), base: norm[k] ?? srv[k] ?? null, raw: srv[k] ?? null, ver: ver[k] || 0 })); } catch {}
+  }
+  function unstash(k) {
+    try { if (localStorage.getItem(STASH + k) === stashed[k]) localStorage.removeItem(STASH + k); } catch {}
+    delete stashed[k];
+  }
+  function restoreUnsent() {
+    let n = 0;
+    try {
+      for (const full of Object.keys(localStorage).filter(x => x.startsWith(STASH))) {
+        const k = full.slice(STASH.length), text = localStorage.getItem(full);
+        try {
+          const s = JSON.parse(text);
+          if (s.value !== null && typeof s.value !== "string") throw 0;
+          put(k, s.value); srv[k] = s.raw; norm[k] = s.base; ver[k] = s.ver; dirty[k] = true; stashed[k] = text; n++;
+        } catch { localStorage.removeItem(full); }
+      }
+    } catch {}
+    return n;
+  }
+  function clearDirty(k) { delete dirty[k]; delete trouble[k]; delete tried[k]; unstash(k); }
+  // The server has `theirs`. Keep my unsent change on top of it. Returns true if both people had changed it.
+  function reconcile(k, theirs, n) {
+    const mine = now(k), base = theirs === tried[k] || theirs === srv[k] ? theirs : norm[k] ?? srv[k] ?? null;
+    const out = merge(k, base, theirs, mine);
+    delete tried[k];
+    setServer(k, theirs, n);
+    put(k, out);
+    if (out === theirs) clearDirty(k); else stash(k);
+    return theirs !== base && theirs !== mine;
+  }
+
+  /* ---- Save status: "Saved" only once the server has said so ---- */
+  const trouble = {}; // items whose last try to save failed
+  let wasDirty = false;
+  function showStatus() {
+    const s = el("saveStatus"), waiting = Object.keys(dirty).length > 0;
+    const stuck = Object.keys(trouble).length > 0;
+    el("unsentNote").classList.toggle("hidden", !stuck);
+    if (waiting) s.textContent = stuck ? "Not saved yet · kept on this device" : "Saving…";
+    else if (wasDirty) s.textContent = "Saved · " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    wasDirty = waiting;
+  }
+
   async function call(path, method = "GET", body) {
-    const res = await fetch(path, { method, credentials: "same-origin", headers: body ? { "content-type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+    const res = await fetch(path, { method, credentials: "same-origin", headers: body ? { "content-type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined });
     let data = {};
     try { data = await res.json(); } catch {}
     return { status: res.status, data };
@@ -729,21 +890,37 @@ const CW = (() => {
   async function loadAll() {
     const r = await call("/api/state");
     if (r.status === 401) { showGate(r.data.setup ? "login" : "setup"); return false; }
-    if (r.status !== 200) { el("cwGateMsg").textContent = "Could not reach the server. Check your connection and reload."; return false; }
-    for (const k of Object.keys(mem)) delete mem[k];
-    for (const [k, it] of Object.entries(r.data.items)) { ver[k] = it.ver; if (it.value !== null) mem[k] = it.value; }
+    if (r.status !== 200) throw new Error("server");
+    if (!started) restoreUnsent();
+    const items = r.data.items;
+    for (const k of new Set([...Object.keys(mem), ...Object.keys(srv), ...Object.keys(items)])) {
+      const it = items[k] || { value: null, ver: 0 };
+      if (dirty[k]) reconcile(k, it.value, it.ver);
+      else { setServer(k, it.value, it.ver); put(k, it.value); }
+    }
     return true;
   }
   async function start() {
-    if (!(await loadAll())) return;
+    try { if (!(await loadAll())) return; }
+    catch (e) {
+      if (started) throw e;
+      let kept = false;
+      try { kept = Object.keys(localStorage).some(k => k.startsWith(STASH)); } catch {}
+      el("cwGateMsg").textContent = "Can't connect right now. Trying again every few seconds." + (kept ? " Your unsent changes are safe on this device." : "");
+      clearTimeout(start.again);
+      start.again = setTimeout(start, 5000);
+      return;
+    }
     hideGate();
-    if (started) { Object.keys(dirty).forEach(flush); remoteChanged(); return; }
+    Object.keys(dirty).forEach(flush);
+    showStatus();
+    if (started) { remoteChanged(); return; }
     started = true;
     const s = document.createElement("script");
     s.textContent = el("cwApp").textContent;
     document.body.appendChild(s);
     setInterval(poll, 15000);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) Object.keys(dirty).forEach(flush); else { Object.keys(dirty).forEach(flush); poll(); } });
     window.addEventListener("focus", poll);
     window.addEventListener("online", () => Object.keys(dirty).forEach(flush));
   }
@@ -771,30 +948,32 @@ const CW = (() => {
 
   /* ---- Saving ---- */
   function schedule(k) { clearTimeout(timers[k]); timers[k] = setTimeout(() => flush(k), 400); }
+  function retry(k) {
+    trouble[k] = true;
+    showStatus();
+    clearTimeout(timers[k]);
+    timers[k] = setTimeout(() => flush(k), 5000);
+  }
   async function flush(k) {
     if (inflight[k] || !dirty[k]) return;
     inflight[k] = true;
-    const sent = k in mem ? mem[k] : null;
-    try {
-      const r = await call("/api/kv/" + encodeURIComponent(k), "PUT", { value: sent, base: ver[k] || 0 });
-      delete inflight[k];
-      if (r.status === 200) {
-        ver[k] = r.data.ver;
-        if ((k in mem ? mem[k] : null) === sent) delete dirty[k]; else flush(k);
-      } else if (r.status === 409) {
-        ver[k] = r.data.ver;
-        if (r.data.value === sent) { delete dirty[k]; return; }
-        if (r.data.value === null) delete mem[k]; else mem[k] = r.data.value;
-        delete dirty[k];
-        toast("Someone else just changed this. Showing the latest, please redo your last change.");
-        remoteChanged(true);
-      } else if (r.status === 401) { showGate("login", "Your session ended. Enter the passcode to keep going."); }
-      else { toast("Could not save. Retrying…"); setTimeout(() => flush(k), 5000); }
-    } catch {
-      delete inflight[k];
-      toast("Offline. Changes will save when you are back online.");
-      setTimeout(() => flush(k), 5000);
-    }
+    const sent = now(k);
+    let r;
+    try { r = await call("/api/kv/" + encodeURIComponent(k), "PUT", { value: sent, base: ver[k] || 0 }); }
+    catch { delete inflight[k]; tried[k] = sent; retry(k); return; } // it may or may not have arrived
+    delete inflight[k];
+    if (r.status < 500 && r.status !== 413) delete trouble[k];
+    if (r.status === 200) {
+      setServer(k, sent, r.data.ver);
+      delete tried[k];
+      if (now(k) === sent) clearDirty(k); else { stash(k); flush(k); }
+    } else if (r.status === 409) {
+      if (reconcile(k, r.data.value, r.data.ver)) toast("Someone else was editing too. Both changes were kept.");
+      remoteChanged();
+      if (dirty[k]) flush(k);
+    } else if (r.status === 401) { showGate("login", "Your session ended. Enter the passcode to keep going. Your last changes are kept."); }
+    else { retry(k); return; }
+    showStatus();
   }
 
   /* ---- Picking up other people's changes ---- */
@@ -811,8 +990,8 @@ const CW = (() => {
       if (busy()) return;
       changedKeys.forEach((k, i) => {
         if (got[i].status !== 200) return;
-        ver[k] = got[i].data.ver;
-        if (got[i].data.value === null) delete mem[k]; else mem[k] = got[i].data.value;
+        setServer(k, got[i].data.value, got[i].data.ver);
+        put(k, got[i].data.value);
       });
       remoteChanged();
     } catch {} finally { poll.running = false; }
@@ -822,8 +1001,9 @@ const CW = (() => {
     if (a && ["INPUT", "TEXTAREA", "SELECT"].includes(a.tagName)) return true;
     return !!document.querySelector(".modal-backdrop:not(.hidden)");
   }
-  function remoteChanged(force) {
-    if (!force && userIsEditing()) { pendingRemote = true; return; }
+  // Waiting to redraw is safe: set() puts what's typed on top of the newer version.
+  function remoteChanged() {
+    if (userIsEditing()) { pendingRemote = true; return; }
     pendingRemote = false;
     try { cwApplyRemote(); } catch {}
   }
@@ -831,17 +1011,43 @@ const CW = (() => {
   window.addEventListener("beforeunload", () => {
     for (const k of Object.keys(dirty)) {
       if (inflight[k]) continue;
-      try { fetch("/api/kv/" + encodeURIComponent(k), { method: "PUT", keepalive: true, credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ value: k in mem ? mem[k] : null, base: ver[k] || 0 }) }); } catch {}
+      tried[k] = now(k);
+      try { fetch("/api/kv/" + encodeURIComponent(k), { method: "PUT", keepalive: true, credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ value: k in mem ? mem[k] : null, base: ver[k] || 0 }) }).catch(() => {}); } catch {}
     }
   });
 
   start();
+  function change(k, v) {
+    put(k, v);
+    dirty[k] = true;
+    stash(k);
+    schedule(k);
+    showStatus();
+  }
   return {
-    get: k => (k in mem ? mem[k] : null),
-    set: (k, v) => { v = String(v); if (mem[k] === v) return true; mem[k] = v; dirty[k] = true; schedule(k); return true; },
-    del: k => { if (!(k in mem)) return; delete mem[k]; dirty[k] = true; schedule(k); },
+    get: k => { view[k] = viewOf[k] = now(k); return view[k]; },
+    // The app read k and holds it as v (same content, tidied up).
+    adopt: (k, v) => { view[k] = v; if (now(k) === (srv[k] ?? null)) norm[k] = v; },
+    set: (k, v) => {
+      v = String(v);
+      const cur = now(k);
+      if (!(k in view)) view[k] = viewOf[k] = cur;
+      if (v === view[k]) return true;
+      const next = cur === viewOf[k] ? v : merge(k, view[k], cur, v);
+      view[k] = viewOf[k] = v;
+      if (next !== v) pendingRemote = true;
+      if (next !== cur) change(k, next);
+      return true;
+    },
+    del: k => { view[k] = viewOf[k] = null; if (k in mem) change(k, null); },
+    merge,
     changePasscode: () => showGate("change"),
-    signOut: async () => { await call("/api/logout", "POST", {}); location.reload(); }
+    signOut: async () => {
+      if (busy() && !confirm("Some changes haven't been saved yet. Signing out now loses them. Sign out anyway?")) return;
+      try { await call("/api/logout", "POST", {}); } catch { toast("Can't connect, so you're still signed in."); return; }
+      Object.keys(dirty).forEach(clearDirty);
+      location.reload();
+    }
   };
 })();
 </script>
@@ -1048,6 +1254,11 @@ function loadTeamData(teamId){
     savedMatches = Array.isArray(parsed) ? parsed : [];
   }catch{ savedMatches = []; }
 
+  CW.adopt(draftKey(teamId), JSON.stringify(state));
+  CW.adopt(weeksKey(teamId), JSON.stringify(weekLabels));
+  CW.adopt(weekLocsKey(teamId), JSON.stringify(weekLocs));
+  CW.adopt(rosterKey(teamId), JSON.stringify(roster));
+  CW.adopt(archiveKey(teamId), JSON.stringify(savedMatches));
   return true;
 }
 
@@ -1149,6 +1360,31 @@ function deleteTeam(teamId){
 function toggleCustomLevel(selectEl, wrapEl){
   wrapEl.classList.toggle("hidden", selectEl.value !== "Other");
 }
+/* Pop-ups fit the part of the screen the keyboard leaves free, and keep what was typed */
+function fitToKeyboard(){
+  const vv = window.visualViewport, root = document.documentElement;
+  if(!vv || vv.scale > 1.05){
+    root.style.removeProperty("--vv-top"); root.style.removeProperty("--vv-height"); root.classList.remove("short-view");
+    return;
+  }
+  root.style.setProperty("--vv-top", vv.offsetTop + "px");
+  root.style.setProperty("--vv-height", vv.height + "px");
+  root.classList.toggle("short-view", vv.height < 300);
+}
+if(window.visualViewport){
+  visualViewport.addEventListener("resize", ()=>{
+    fitToKeyboard();
+    const a = document.activeElement;
+    if(a && a.closest(".modal-card")) a.scrollIntoView({block:"nearest"});
+  });
+  visualViewport.addEventListener("scroll", fitToKeyboard);
+  fitToKeyboard();
+}
+const formValues = form => JSON.stringify([...form.elements].map(f=>f.value));
+function closeFromOutside(form, close){
+  if(formValues(form) === form.dataset.opened) close();
+  else showToast("Tap Save to keep your changes, or Cancel");
+}
 function openTeamModal(teamId=null){
   editingModalTeamId = teamId;
   const t = teamId ? teams.find(x=>x.id===teamId) : null;
@@ -1176,6 +1412,7 @@ function openTeamModal(teamId=null){
     $("mEmail").value = "";
   }
   toggleCustomLevel($("mLevel"), $("mCustomLevelWrap"));
+  $("modalTeamForm").dataset.opened = formValues($("modalTeamForm"));
   $("modalBackdrop").classList.remove("hidden");
   setTimeout(()=>$("mName").focus(),40);
 }
@@ -1226,6 +1463,7 @@ function openPlayerModal(idx = null){
     setPlayerModalSex(p.sex);
     setPlayerModalActive(p.active !== false);
   }
+  $("playerModalForm").dataset.opened = formValues($("playerModalForm"));
   $("playerModalBackdrop").classList.remove("hidden");
   setTimeout(()=>$("pmFirst").focus(),40);
 }
@@ -1341,8 +1579,7 @@ function changed(){
   if(!activeTeamId || !state) return;
   readDetails();
   updateCalculations();
-  const ok = safeSet(draftKey(activeTeamId), JSON.stringify(state));
-  $("saveStatus").textContent = ok ? "Saved · "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}) : "Auto-save unavailable — use Export";
+  safeSet(draftKey(activeTeamId), JSON.stringify(state));
 }
 
 /* ---- Roster & 12-Week Availability Matrix ---- */
@@ -1412,7 +1649,7 @@ function renderRoster(){
   // 2. Schedule / Availability header:
   //    Row 1 = Date
   //    Row 2 = Game (Home / Away / Bye)
-  //    Row 3 = Players Availability label + legend right above Player names
+  //    These two stay in view while scrolling. The legend is the first row under them.
   const thead = $("availHead");
   if(thead){
     thead.innerHTML = `<tr><th class="player-col">Date</th>` +
@@ -1423,17 +1660,7 @@ function renderRoster(){
         const loc = weekLocs[i] || "";
         return `<th><button type="button" class="week-loc-btn ${loc?`loc-${loc}`:""}" data-week-loc="${i}" title="Tap to cycle Home / Away / Bye">${WEEK_LOC_LABELS[loc]||"—"}</button></th>`;
       }).join("") +
-      `</tr>` +
-      `<tr><th colspan="${weekLabels.length + 4}" style="text-align:left;background:#eef5f1;color:var(--green);padding:8px 10px;border-top:2px solid var(--line);text-transform:none;letter-spacing:0">` +
-      `<div style="display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:10px">` +
-      `<strong style="font-size:12.5px;text-transform:uppercase;letter-spacing:.03em">Players Availability</strong>` +
-      `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600;color:var(--muted);font-size:12px">` +
-      `<span>Tap any cell to cycle:</span>` +
-      `<span class="legend-pill blank">— Blank</span>` +
-      `<span class="legend-pill yes">Y Yes</span>` +
-      `<span class="legend-pill no">N No</span>` +
-      `<span class="legend-pill maybe">M Maybe</span>` +
-      `</div></div></th></tr>`;
+      `</tr>`;
 
     thead.querySelectorAll("[data-week-idx]").forEach(inp=>{
       inp.addEventListener("change",()=>{
@@ -1441,7 +1668,6 @@ function renderRoster(){
         weekLabels[idx] = inp.value.trim() || `W${idx+1}`;
         inp.value = weekLabels[idx];
         saveWeeks();
-        $("saveStatus").textContent = "Week dates saved";
       });
     });
 
@@ -1453,22 +1679,30 @@ function renderRoster(){
         weekLocs[idx] = next;
         saveWeeks();
         renderRoster();
-        $("saveStatus").textContent = "Week schedule saved";
       });
     });
   }
 
   // Body rows
   const body = $("rosterBody");
+  const keyRow = `<tr><td colspan="${weekLabels.length + 4}" class="avail-key"><div class="avail-key-in">` +
+    `<strong style="font-size:12.5px;text-transform:uppercase;letter-spacing:.03em">Players Availability</strong>` +
+    `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600;color:var(--muted);font-size:12px">` +
+    `<span>Tap any cell to cycle:</span>` +
+    `<span class="legend-pill blank">— Blank</span>` +
+    `<span class="legend-pill yes">Y Yes</span>` +
+    `<span class="legend-pill no">N No</span>` +
+    `<span class="legend-pill maybe">M Maybe</span>` +
+    `</div></div></td></tr>`;
   const numWeeks = weekLabels.length;
   if($("numWeeksInput")) $("numWeeksInput").value = String(numWeeks);
   if(!roster.length){
-    body.innerHTML = `<tr><td colspan="${numWeeks + 4}" class="empty-roster">Add players in <strong>Player Details</strong> to track weekly availability.</td></tr>`;
+    body.innerHTML = keyRow + `<tr><td colspan="${numWeeks + 4}" class="empty-roster">Add players in <strong>Player Details</strong> to track weekly availability.</td></tr>`;
     $("availFootRow").innerHTML = `<td class="player-col">Yes Totals</td>` + weekLabels.map(()=>`<td>0</td>`).join("") + `<td colspan="3"></td>`;
     return;
   }
 
-  body.innerHTML = roster.map((p,rIdx)=>{
+  body.innerHTML = keyRow + roster.map((p,rIdx)=>{
     const visibleAvail = p.avail.slice(0, numWeeks);
     const yCount = visibleAvail.filter(v=>v==="Y").length;
     const nCount = visibleAvail.filter(v=>v==="N").length;
@@ -1501,7 +1735,6 @@ function renderRoster(){
       roster[pIdx].avail[wIdx] = next;
       saveRoster();
       renderRoster();
-      $("saveStatus").textContent = "Availability saved · "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
     });
   });
 
@@ -1510,7 +1743,6 @@ function renderRoster(){
     inp.addEventListener("input",()=>{
       roster[Number(inp.dataset.noteP)].notes = inp.value;
       saveRoster();
-      $("saveStatus").textContent = "Notes saved · "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
     });
   });
 
@@ -1585,6 +1817,8 @@ function renderSavedMatches(){
     showToast("Match loaded into editor");
   }));
   body.querySelectorAll("[data-del]").forEach(btn=>btn.addEventListener("click",()=>{
+    const rec = savedMatches.find(x=>x.id===btn.dataset.del); if(!rec) return;
+    if(!confirm(`Delete the saved match ${rec.homeTeam||"Home"} vs ${rec.awayTeam||"Visitor"} (${rec.matchDate||"no date"}) for everyone? This can't be undone.`)) return;
     savedMatches = savedMatches.filter(x=>x.id!==btn.dataset.del);
     safeSet(archiveKey(activeTeamId),JSON.stringify(savedMatches));
     renderSavedMatches();
@@ -1604,7 +1838,7 @@ function saveCurrentMatchSnapshot(){
   savedMatches = savedMatches.slice(0,50);
   safeSet(archiveKey(activeTeamId),JSON.stringify(savedMatches));
   renderSavedMatches();
-  showToast("Match saved to this device");
+  showToast("Added to Saved Matches");
 }
 
 /* ---- Print Sheet Population ---- */
@@ -1743,15 +1977,22 @@ $("importBackupInput").addEventListener("change", e=>{
         showToast("Invalid backup file format");
         return;
       }
+      const when = parsed.exportedAt ? new Date(parsed.exportedAt).toLocaleDateString() : "an unknown date";
+      if(!confirm(`Replace ALL teams for EVERYONE?\n\nIn the app now: ${teams.map(t=>t.name).join(", ")||"no teams"}\nIn this backup from ${when}: ${parsed.teams.map(t=>t.name).join(", ")||"no teams"}\n\nPlayers, availability and matches go back to what the backup has. This can't be undone. To keep a copy of what's here now, tap Cancel and use Export Backup first.`)){
+        showToast("Nothing was changed");
+        e.target.value = "";
+        return;
+      }
+      const put = (k,v)=>{ safeGet(k); safeSet(k,v); }; // a deliberate replacement, not an edit to combine
       teams = parsed.teams;
-      saveTeams();
+      put(TEAMS_KEY, JSON.stringify(teams));
       teams.forEach(t=>{
         const td = parsed.data[t.id] || {};
-        if(td.draft) safeSet(draftKey(t.id), JSON.stringify(td.draft));
-        if(Array.isArray(td.roster)) safeSet(rosterKey(t.id), JSON.stringify(td.roster));
-        if(Array.isArray(td.weeks)) safeSet(weeksKey(t.id), JSON.stringify(td.weeks));
-        if(Array.isArray(td.weekLocs)) safeSet(weekLocsKey(t.id), JSON.stringify(td.weekLocs));
-        if(Array.isArray(td.archive)) safeSet(archiveKey(t.id), JSON.stringify(td.archive));
+        if(td.draft) put(draftKey(t.id), JSON.stringify(td.draft));
+        if(Array.isArray(td.roster)) put(rosterKey(t.id), JSON.stringify(td.roster));
+        if(Array.isArray(td.weeks)) put(weeksKey(t.id), JSON.stringify(td.weeks));
+        if(Array.isArray(td.weekLocs)) put(weekLocsKey(t.id), JSON.stringify(td.weekLocs));
+        if(Array.isArray(td.archive)) put(archiveKey(t.id), JSON.stringify(td.archive));
       });
       renderHub();
       showToast(`Imported ${teams.length} team${teams.length===1?"":"s"} & all data`);
@@ -1764,7 +2005,7 @@ $("importBackupInput").addEventListener("change", e=>{
 });
 
 $("modalCancelBtn").addEventListener("click", closeTeamModal);
-$("modalBackdrop").addEventListener("click", e=>{ if(e.target===$("modalBackdrop")) closeTeamModal(); });
+$("modalBackdrop").addEventListener("click", e=>{ if(e.target===$("modalBackdrop")) closeFromOutside($("modalTeamForm"), closeTeamModal); });
 $("openAddPlayerBtn").addEventListener("click", ()=>openPlayerModal(null));
 document.querySelectorAll("#teamSubTabs button").forEach(btn=>{
   btn.addEventListener("click", ()=>showTeamSubTab(btn.dataset.subtab));
@@ -1778,7 +2019,7 @@ $("numWeeksInput").addEventListener("change", ()=>{
   showToast(`Updated to ${n} week${n===1?"":"s"}`);
 });
 $("playerModalCancelBtn").addEventListener("click", closePlayerModal);
-$("playerModalBackdrop").addEventListener("click", e=>{ if(e.target===$("playerModalBackdrop")) closePlayerModal(); });
+$("playerModalBackdrop").addEventListener("click", e=>{ if(e.target===$("playerModalBackdrop")) closeFromOutside($("playerModalForm"), closePlayerModal); });
 document.querySelectorAll("#pmSexToggleGroup .sex-toggle-btn").forEach(btn=>{
   btn.addEventListener("click", ()=>setPlayerModalSex(btn.dataset.sex));
 });
@@ -1868,7 +2109,7 @@ $("backFromSaved").addEventListener("click",()=>showTab("setup"));
 $("goScoresFromSaved").addEventListener("click",()=>{renderRounds();showTab("scores");});
 $("saveMatchSnapshotBtn").addEventListener("click",()=>{saveCurrentMatchSnapshot();showTab("saved");});
 $("saveCurrentMatchBtn").addEventListener("click",saveCurrentMatchSnapshot);
-$("saveBtn").addEventListener("click",()=>{saveCurrentMatchSnapshot();$("saveStatus").textContent="Saved on this device.";});
+$("saveBtn").addEventListener("click",()=>{saveCurrentMatchSnapshot();});
 $("savedSearch").addEventListener("input",renderSavedMatches);
 
 document.querySelectorAll("#homeAwaySwitch button").forEach(btn=>btn.addEventListener("click",()=>{

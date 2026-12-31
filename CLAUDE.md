@@ -21,7 +21,10 @@ If a change moves or renames something the checks click on, update `cloudflare/c
 ## How the app works
 - `cloudflare/static/public/index.html`: the whole page (styles, HTML and script in one file, no build step). The first script, `CW`, handles sign-in and saving. The app itself is in `<script type="text/plain" id="cwApp">`, which `CW` starts after sign-in, so editors and linters may not treat it as code.
 - `cloudflare/api/worker.js`: the server. One shared passcode, a sign-in cookie, and a key/value store under `/api/kv/`. Each key has a version number; saving over a newer version is refused (409) and the page loads the newer one.
-- Read and write saved data only through `safeGet`, `safeSet` and `safeDel`. They save to the shared database, not to the device. Other people's changes arrive about every 15 seconds and redraw through `cwApplyRemote`.
+- Read and write saved data only through `safeGet`, `safeSet` and `safeDel`. They save to the shared database. A change the server hasn't confirmed yet is also kept in the browser's `localStorage` (`cwUnsent:<key>`), sent when there is a connection, then removed.
+- If two people change the same item, `CW.merge` combines them (same spot: the later save wins). After reading an item, the app calls `CW.adopt` with its tidied-up copy so `CW` knows what the person was looking at. A new saved key that holds a list of things with ids needs a rule in `merge`.
+- Only `showStatus` in `CW` may say "Saved". To replace data on purpose (as Import Backup does), call `safeGet` just before `safeSet`, or it is combined instead.
+- Other people's changes arrive about every 15 seconds and redraw through `cwApplyRemote`.
 - Put user-entered text through `esc()` before adding it to HTML.
 
 Saved keys, each holding JSON (`<id>` is the team's id):

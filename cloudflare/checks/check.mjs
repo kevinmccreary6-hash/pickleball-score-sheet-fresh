@@ -22,6 +22,27 @@ async function check(name, fn) {
   catch (e) { failed++; console.log("FAIL  " + name + "\n      " + String(e?.message || e).split("\n").slice(0, 12).join("\n      ")); }
 }
 
+// Phone pictures of the busiest screens, for looking at by eye: SCREENSHOTS=<folder> npm run check
+async function shots(p, dir, openRoster) {
+  await openRoster();
+  await p.locator(".player-table-wrap").evaluate(e => { e.scrollIntoView(); e.scrollTop = 300; e.scrollLeft = 60; });
+  await p.screenshot({ path: join(dir, "availability.png") });
+  await p.setViewportSize({ width: 740, height: 360 });
+  await p.screenshot({ path: join(dir, "availability-sideways.png") });
+  await p.click('[data-subtab="players"]');
+  await p.locator("[data-card-edit]").first().click();
+  await p.setViewportSize({ width: 740, height: 170 });
+  await p.focus("#pmEmail");
+  await p.waitForTimeout(200);
+  await p.screenshot({ path: join(dir, "popup-sideways-keyboard.png") });
+  await p.setViewportSize({ width: 360, height: 420 });
+  await p.focus("#pmFirst");
+  await p.waitForTimeout(200);
+  await p.screenshot({ path: join(dir, "popup-keyboard.png") });
+  await p.setViewportSize({ width: 360, height: 740 });
+  await p.click("#playerModalCancelBtn");
+}
+
 await check("the preview can't reach the club's real data", () => {
   const live = config("api/wrangler.jsonc"), page = config("static/wrangler.jsonc"), preview = config("preview/wrangler.jsonc");
   assert.equal(live.name, "cypresswoodspickleball");
@@ -159,7 +180,121 @@ try {
     assert.deepEqual((await saved())["cwArchive_" + A].slice(1), before["cwArchive_" + A], "older saved matches changed");
   });
 
+  // A second person on a phone, signed in separately.
+  const phone = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
+  const p2 = await phone.newPage();
+  p2.setDefaultTimeout(10000);
+  p2.on("pageerror", e => errors.push("phone: " + e.message));
+  await p2.goto(SITE);
+  await p2.fill("#cwPass", PASSCODE);
+  await p2.click("#cwGateBtn");
+  await p2.locator(".team-card").first().waitFor();
+  const openPhone = async (id, tab) => { await p2.goto(SITE + "/#team=" + id); await p2.reload(); await p2.locator("#teamWorkspace").waitFor(); await p2.click(`.tab[data-tab="${tab}"]`); };
+  const sheet = async id => (await saved())["cwDraft_" + id];
+  const box = (m, g, side) => `#rounds input[data-match="${m}"][data-game="${g}"][data-side="${side}"]`;
+
+  await check("two people editing at once both keep their changes", async () => {
+    await open(B); await page.click('.tab[data-tab="roster"]');
+    await openPhone(B, "roster");
+    const start = byName((await saved())["cwRoster_" + B]);
+    const cell = (who, p, w) => who.locator(`.avail-btn[data-p="${p}"][data-w="${w}"]`);
+    await Promise.all([cell(page, 0, 0).click(), cell(p2, 1, 1).click()]);
+    await settled("both taps", s => { const l = byName(s["cwRoster_" + B]); return l[0].avail[0] !== start[0].avail[0] && l[1].avail[1] !== start[1].avail[1]; });
+    const end = byName((await saved())["cwRoster_" + B]);
+    start[0].avail[0] = end[0].avail[0]; start[1].avail[1] = end[1].avail[1];
+    assert.deepEqual(end, start, "something else in the player list changed");
+
+    await open(B); await page.click('.tab[data-tab="scores"]');
+    await openPhone(B, "scores");
+    await Promise.all([page.fill(box(0, 0, 0), "11"), p2.fill(box(4, 1, 1), "6")]);
+    await settled("both scores", s => s["cwDraft_" + B].scores[0][0][0] === 11 && s["cwDraft_" + B].scores[4][1][1] === 6);
+    // The desktop box is still focused, so its screen is behind. Typing more must not undo the phone's score.
+    await p2.fill(box(5, 0, 0), "3");
+    await settled("phone score", s => s["cwDraft_" + B].scores[5][0][0] === 3);
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await page.waitForTimeout(800);
+    await page.fill(box(0, 0, 0), "");
+    await settled("cleared box", s => s["cwDraft_" + B].scores[0][0][0] === null);
+    assert.equal((await sheet(B)).scores[5][0][0], 3, "the other person's score was undone");
+  });
+
+  await check("no signal: never says Saved, and the change survives a reload", async () => {
+    await openPhone(B, "scores");
+    const route = r => r.abort();
+    await p2.route("**/api/**", route);
+    await p2.fill(box(7, 0, 0), "9");
+    await p2.locator("#unsentNote:not(.hidden)").waitFor();
+    assert.match(await p2.textContent("#saveStatus"), /Not saved yet/);
+    assert.notEqual((await sheet(B)).scores[7][0][0], 9);
+    await p2.reload();
+    await p2.getByText("Your unsent changes are safe").waitFor();
+    // Meanwhile someone else saves a different score.
+    await page.fill(box(8, 0, 0), "5");
+    await settled("other score", s => s["cwDraft_" + B].scores[8][0][0] === 5);
+    await p2.unroute("**/api/**", route);
+    await settled("kept score", s => s["cwDraft_" + B].scores[7][0][0] === 9);
+    assert.equal((await sheet(B)).scores[8][0][0], 5);
+    await p2.waitForTimeout(500);
+    assert.equal(await p2.evaluate(() => Object.keys(localStorage).length), 0, "changes were left on the phone after saving");
+  });
+
+  await check("combining changes follows the rules", async () => {
+    const merge = (k, ...v) => p2.evaluate(([k, v]) => JSON.parse(CW.merge(k, ...v.map(x => JSON.stringify(x)))), [k, v]);
+    const P = (first, last, avail, more = {}) => ({ first, last, cell: "", email: "", avail, notes: "", ...more });
+    const ann = P("Ann", "Lee", ["Y", "", ""]), bob = P("Bob", "Ray", ["", "", ""]), cy = P("Cy", "Poe", ["N", "", ""]);
+    const R = "cwRoster_x", names = l => l.map(p => p.first).sort().join();
+    assert.equal(names(await merge(R, [ann, bob], [ann, bob, cy], [ann])), "Ann,Cy", "add and remove");
+    assert.equal(names(await merge(R, [ann, bob], [ann, P("Bob", "Ray", ["Y", "", ""])], [ann])), "Ann,Bob", "a player someone is updating isn't removed");
+    assert.deepEqual(await merge(R, [ann], [P("Ann", "Lee", ["Y", "N", ""])], [P("Anne", "Lee", ["Y", "", ""], { cell: "1" })]), [P("Anne", "Lee", ["Y", "N", ""], { cell: "1" })], "renamed");
+    assert.equal((await merge(R, [ann], [ann, cy], [ann, cy])).length, 2, "same player added twice");
+    assert.equal((await merge("cwPickleballTeams_v1", [{ id: "a", name: "A" }], [{ id: "a", name: "A" }, { id: "b", name: "B" }], [{ id: "a", name: "A" }, { id: "c", name: "C" }])).length, 3, "two new teams");
+    assert.deepEqual((await merge("cwArchive_x", [{ id: "1" }, { id: "2" }], [{ id: "3" }, { id: "1" }, { id: "2" }], [{ id: "4" }, { id: "1" }])).map(m => m.id), ["4", "3", "1"]);
+    const D = (o = {}) => ({ role: "home", homeTeam: "Us", awayTeam: "Them", home: ["a"], away: ["b"], scores: [[[null, null]]], ...o });
+    const swapped = { role: "away", homeTeam: "Them", awayTeam: "Us", home: ["b"], away: ["a"] };
+    for (const [t, m] of [[D({ scores: [[[11, null]]] }), D(swapped)], [D(swapped), D({ scores: [[[11, null]]] })]])
+      assert.deepEqual(await merge("cwDraft_x", D(), t, m), D({ ...swapped, scores: [[[null, 11]]] }), "score follows its team after a swap");
+  });
+
+  await check("deleting a match and importing a backup ask first", async () => {
+    await openPhone(A, "saved");
+    const old = await saved();
+    let asked = "", answer = false;
+    p2.on("dialog", d => { asked = d.message(); return answer ? d.accept() : d.dismiss(); });
+    await p2.locator("[data-del]").first().click();
+    assert.match(asked, /for everyone/);
+    await p2.click("#allTeamsBtn");
+    asked = "";
+    await p2.setInputFiles("#importBackupInput", { name: "b.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ teams: [], data: {} })) });
+    await p2.getByText("Nothing was changed").waitFor();
+    assert.match(asked, /ALL teams for EVERYONE/);
+    await p2.waitForTimeout(1000);
+    assert.deepEqual(await saved(), old, "something changed after tapping Cancel");
+    await openPhone(A, "saved");
+    answer = true;
+    await p2.locator("[data-del]").first().click();
+    await settled("deleted match", s => s["cwArchive_" + A].length === old["cwArchive_" + A].length - 1);
+  });
+
+  await check("phone: text is big enough, and pop-ups keep what's typed", async () => {
+    await openPhone(A, "roster");
+    const small = await p2.evaluate(() => [...document.querySelectorAll("input:not([type=file]):not([type=hidden]),select,textarea")].filter(i => parseFloat(getComputedStyle(i).fontSize) < 16).map(i => i.id || i.className));
+    assert.deepEqual(small, [], "iPhones zoom in on text boxes under 16px");
+    await p2.click('[data-subtab="players"]');
+    await p2.locator("[data-card-edit]").first().click();
+    await p2.fill("#pmNotes", "typed and not saved");
+    await p2.setViewportSize({ width: 360, height: 330 }); // room left by a keyboard
+    await p2.waitForTimeout(200);
+    const save = await p2.locator("#playerModalSaveBtn").boundingBox();
+    assert.ok(save.y >= 0 && save.y + save.height <= 330, "Save is off the screen");
+    await p2.touchscreen.tap(180, 3);
+    assert.equal(await p2.inputValue("#pmNotes"), "typed and not saved");
+    assert.ok(await p2.locator("#playerModalBackdrop").isVisible(), "the pop-up closed and lost the typing");
+    await p2.click("#playerModalCancelBtn");
+    await p2.setViewportSize({ width: 360, height: 740 });
+  });
+
   await check("the page has no script errors", () => assert.deepEqual(errors, []));
+  if (process.env.SCREENSHOTS) await shots(p2, process.env.SCREENSHOTS, () => openPhone(A, "roster"));
   if (process.env.SCREENSHOT) { await page.goto(SITE + "/#"); await page.reload(); await page.locator(".team-card").first().waitFor(); await page.screenshot({ path: process.env.SCREENSHOT }); }
 } catch (e) {
   failed++;
