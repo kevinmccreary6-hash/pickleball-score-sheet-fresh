@@ -678,6 +678,7 @@ table.print-table tr:last-child td{border-bottom:0}
 
 <div id="toast" class="toast"></div>
 
+<script src="default-data.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const pairTitles = ["Pair 1","Pair 2","Pair 3"];
@@ -784,7 +785,7 @@ function fullName(p){ return [p.first,p.last].filter(Boolean).join(" ").trim(); 
 function pairIndex(code){ return Number(String(code).replace(/\D/g,"")); }
 function gamePoint(a,b){ return a!==null && b!==null && Number.isFinite(a) && Number.isFinite(b) && a>=11 && a>b ? 1 : 0; }
 
-/* ---- Seed Starter Teams ---- */
+/* ---- Seed Default Club Data ---- */
 function seedInitialDataIfEmpty(){
   const raw = safeGet(TEAMS_KEY);
   if(raw){
@@ -793,60 +794,20 @@ function seedInitialDataIfEmpty(){
       if(Array.isArray(parsed) && parsed.length > 0) return parsed;
     }catch{}
   }
-  const t1Id = "cypress-woods-35";
-  const t2Id = "crouching-tigers-75";
-  const starterTeams = [
-    {
-      id: t1Id, club:"Cypress Woods", name:"Cypress Woods",
-      division:"Men's", level:"3.5", customLevel:"",
-      captainName:"", captainCell:"", captainEmail:""
-    },
-    {
-      id: t2Id, club:"Cypress Woods", name:"Crouching Tigers",
-      division:"Mixed", level:"Other", customLevel:"7.5",
-      captainName:"", captainCell:"", captainEmail:""
-    }
-  ];
+  const backup = window.CW_DEFAULT_BACKUP;
+  if(!backup || !Array.isArray(backup.teams) || !backup.data){
+    throw new Error("Built-in club data is unavailable or invalid.");
+  }
+  const starterTeams = cloneData(backup.teams);
   safeSet(TEAMS_KEY, JSON.stringify(starterTeams));
-
-  // Team 1 starter roster & sample match
-  const t1Roster = normalizeRoster([
-    {first:"Kevin",last:"",sex:"Male"},
-    {first:"Jack",last:"",sex:"Male"},
-    {first:"Beth",last:"",sex:"Female"},
-    {first:"Jeanee",last:"",sex:"Female"},
-    {first:"Craig",last:"",sex:"Male"},
-    {first:"Suzy",last:"",sex:"Female"}
-  ]);
-  safeSet(rosterKey(t1Id), JSON.stringify(t1Roster));
-  safeSet(weeksKey(t1Id), JSON.stringify(DEFAULT_WEEKS));
-
-  const sampleScores = [
-    [[10,3],[2,11],[null,null]],[[11,2],[11,2],[null,null]],[[11,2],[4,11],[null,null]],
-    [[11,2],[2,11],[null,null]],[[6,11],[11,6],[null,null]],[[11,2],[3,11],[null,null]],
-    [[11,0],[11,2],[null,null]],[[11,8],[9,11],[null,null]],[[6,11],[11,10],[null,null]]
-  ];
-  const t1Draft = {
-    matchDate:"2026-12-12", level:"Men's 3.5",
-    homeTeam:"Cypress Woods", awayTeam:"Bonita Bay", role:"home",
-    home:["Kevin","Jack","Beth","Jeanee","Craig","Suzy"],
-    away:["Dave","Wojo","Jim","Mike","Barb","Bridget"],
-    scores: sampleScores
-  };
-  safeSet(draftKey(t1Id), JSON.stringify(t1Draft));
-  const totals = computeMatchTotals(sampleScores);
-  safeSet(archiveKey(t1Id), JSON.stringify([{
-    id:"m_starter_1", savedAt:"2026-12-12T18:00:00.000Z",
-    matchDate:"2026-12-12", level:"Men's 3.5",
-    homeTeam:"Cypress Woods", awayTeam:"Bonita Bay",
-    home:t1Draft.home, away:t1Draft.away, scores:sampleScores,
-    homePoints:totals.homePoints, visitingPoints:totals.visitingPoints
-  }]));
-
-  // Team 2 empty roster & no matches
-  safeSet(rosterKey(t2Id), JSON.stringify([]));
-  safeSet(weeksKey(t2Id), JSON.stringify(DEFAULT_WEEKS));
-  safeSet(archiveKey(t2Id), JSON.stringify([]));
+  starterTeams.forEach(team=>{
+    const data = backup.data[team.id] || {};
+    if(data.draft) safeSet(draftKey(team.id), JSON.stringify(data.draft));
+    if(Array.isArray(data.roster)) safeSet(rosterKey(team.id), JSON.stringify(data.roster));
+    if(Array.isArray(data.weeks)) safeSet(weeksKey(team.id), JSON.stringify(data.weeks));
+    if(Array.isArray(data.weekLocs)) safeSet(weekLocsKey(team.id), JSON.stringify(data.weekLocs));
+    if(Array.isArray(data.archive)) safeSet(archiveKey(team.id), JSON.stringify(data.archive));
+  });
   return starterTeams;
 }
 
