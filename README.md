@@ -27,11 +27,10 @@ You don't need to write code. Tell an AI helper what you want in plain words, tr
 
 ```mermaid
 flowchart LR
-    A["💬 Say what<br/>you want"] --> B["🤖 The AI opens a<br/>pull request"]
+    A["💬 Say what<br/>you want"] --> B["🤖 AI makes a<br/>pull request"]
     B --> C["🧪 Try it on<br/>the preview"]
     C -->|"Not quite"| A
-    C -->|"Love it"| D["✅ Press<br/>Merge"]
-    D --> E["🎾 It's live<br/>in minutes"]
+    C -->|"Love it"| D["✅ Merge, and<br/>it's live"]
 ```
 
 A **pull request** is a suggested change, waiting for your yes. Nothing reaches the club until it's merged.
@@ -142,13 +141,11 @@ Undoing a change to the app doesn't remove players, scores or saved matches.
 
 ## 🗂️ What's in here
 
-| | |
-|---|---|
-| [`cloudflare/static/public/index.html`](cloudflare/static/public/index.html) | The app: everything you see and tap |
-| [`cloudflare/api/`](cloudflare/api) | The part that checks the passcode and saves the data |
-| [`cloudflare/checks/`](cloudflare/checks) | A robot that uses the app like a club member before each change goes live |
-| [`CLAUDE.md`](CLAUDE.md) | Instructions the AI helpers follow |
-| [`docs/`](docs) | The pictures on this page |
-| [`cloudflare/README.md`](cloudflare/README.md) | Hosting details |
+- [`cloudflare/static/public/index.html`](cloudflare/static/public/index.html): the whole app, everything you see and tap
+- [`cloudflare/api/`](cloudflare/api): The part that checks the passcode and saves the data
+- [`cloudflare/checks/`](cloudflare/checks): A robot that uses the app like a club member before each change goes live
+- [`CLAUDE.md`](CLAUDE.md): Instructions the AI helpers follow
+- [`docs/`](docs): The pictures on this page
+- [`cloudflare/README.md`](cloudflare/README.md): Hosting details
 
 The players, scores and passcode aren't in here. They live in a private database on Cloudflare.
