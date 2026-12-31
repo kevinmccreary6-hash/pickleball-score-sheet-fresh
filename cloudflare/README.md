@@ -1,6 +1,7 @@
 # Live site (Cloudflare)
 
-The code behind https://cypresswoodspickleball.kevinmccreary6.workers.dev
+The code behind https://cypresswoodspickleball.kevinmccreary6.workers.dev.
+
 Merging a change to `api/` or `static/` into `main` publishes both parts to the live site (`.github/workflows/publish.yml`). Pull requests only run checks.
 
 | Folder | Cloudflare Worker | What it does |
