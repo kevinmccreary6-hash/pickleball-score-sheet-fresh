@@ -95,7 +95,7 @@ flowchart TD
 | **Checks**<br><i>GitHub</i> | Automatic tests. A robot signs in, adds a player, enters scores and makes sure nothing is lost. Green means they passed, red means something broke.<br>**Why:** They catch mistakes you might not notice. |
 | **Preview**<br><i>Cloudflare</i> | A practice site with the change on it and made-up players.<br>**Why:** You try the real thing without risking the club's lists. |
 | **Merge**<br><i>GitHub</i> | Your yes. The branch's changes become part of main.<br>**Why:** Nothing goes live until a person decides. |
-| **Publish** (or "deploy")<br><i>GitHub to Cloudflare</i> | Copying main to the live site. It starts by itself after a merge.<br>**Why:** Nobody has to upload files. |
+| **Publish** (or "deploy")<br><i>GitHub to Cloudflare</i> | Copying main to the live site. It starts by itself after a merge.<br>**Why:** Merging is the last thing you have to do. |
 | **Revert**<br><i>GitHub</i> | A new change that undoes an old one.<br>**Why:** Every merge has a way back. |
 
 ### What goes live, and when
@@ -117,7 +117,7 @@ If the checks fail after a merge, the site stays as it was. Ask your AI helper t
 You don't need to write code. Tell an AI helper what you want in plain words, try it on the preview, and press **Merge** if you like it.
 
 > [!IMPORTANT]
-> **Please don't upload files to Cloudflare any more.** The live site now updates itself from GitHub. An uploaded copy could undo newer fixes, and the next merge would replace it anyway.
+> **Make changes here in GitHub, not in Cloudflare,** and change the app's newest version instead of uploading a copy you saved earlier. An older copy of the page would undo everything added since, and once it's on `main` it goes live.
 
 ### Connect your AI helper
 
