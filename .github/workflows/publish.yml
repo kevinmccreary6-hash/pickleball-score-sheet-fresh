@@ -1,11 +1,11 @@
 name: Publish live site
 
-# Pull requests: checks only. Merges to main: publish to Cloudflare.
+# Pull requests: checks, then the preview site. Merges to main: checks, then the live site.
 on:
   pull_request:
     paths:
-      - "cloudflare/api/**"
-      - "cloudflare/static/**"
+      - "cloudflare/**"
+      - "default-data.js"
       - ".github/workflows/publish.yml"
   push:
     branches: ["main"]
@@ -18,9 +18,13 @@ permissions:
   contents: read
 
 env:
-  WRANGLER: wrangler@4.177.0
   WRANGLER_SEND_METRICS: "false"
   SITE: https://cypresswoodspickleball.kevinmccreary6.workers.dev
+  PREVIEW: https://cypresswoodspickleball-preview.kevinmccreary6.workers.dev
+
+defaults:
+  run:
+    working-directory: cloudflare
 
 jobs:
   check:
@@ -28,10 +32,37 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
+      - run: npm ci
       - name: Check both parts build
         run: |
-          npx --yes "$WRANGLER" deploy --dry-run -c cloudflare/static/wrangler.jsonc
-          npx --yes "$WRANGLER" deploy --dry-run -c cloudflare/api/wrangler.jsonc
+          npx wrangler deploy --dry-run -c static/wrangler.jsonc
+          npx wrangler deploy --dry-run -c api/wrangler.jsonc
+      - name: Use the site like a club member, with made-up players
+        run: npm run check
+
+  preview:
+    needs: check
+    # Pull requests from other people's copies of the repo don't get a preview.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # There is one preview site. The newest push wins.
+    concurrency:
+      group: publish-preview-site
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm ci
+      - name: Build the preview page
+        env:
+          PREVIEW_LABEL: "PR ${{ github.event.number }}: ${{ github.event.pull_request.title }}"
+        run: npm run build-preview
+      - name: Publish the preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler deploy -c preview/wrangler.jsonc
+      - name: Check the preview
+        run: bash checks/is-serving.sh "$PREVIEW" preview/public/index.html
 
   publish:
     needs: check
@@ -46,6 +77,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - uses: actions/checkout@v6
+      - run: npm ci
       - name: Check the Cloudflare token is set
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
@@ -53,20 +85,8 @@ jobs:
             exit 1
           fi
       - name: Publish the page
-        run: npx --yes "$WRANGLER" deploy -c cloudflare/static/wrangler.jsonc
+        run: npx wrangler deploy -c static/wrangler.jsonc
       - name: Publish the server code
-        run: npx --yes "$WRANGLER" deploy -c cloudflare/api/wrangler.jsonc
+        run: npx wrangler deploy -c api/wrangler.jsonc
       - name: Check the live site
-        run: |
-          want=$(sha256sum < cloudflare/static/public/index.html)
-          for i in 1 2 3 4 5 6; do
-            got=$(curl -fsS "$SITE/" | sha256sum) || got=""
-            status=$(curl -fsS "$SITE/api/status") || status=""
-            if [ "$got" = "$want" ] && [[ "$status" == *'"setup":true'* ]]; then
-              echo "The live site is serving this version."
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "::error::Published, but the live site is not serving this version correctly."
-          exit 1
+        run: bash checks/is-serving.sh "$SITE" static/public/index.html
