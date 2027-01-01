@@ -32,7 +32,7 @@ Saved keys, each holding JSON (`<id>` is the team's id):
 | Key | Contents |
 |---|---|
 | `cwPickleballTeams_v1` | List of teams: name, division, level, captain |
-| `cwRoster_<id>` | Players: `first, last, sex, level, active, cell, email, avail[], notes`. `avail` has "Y", "N", "M" or "" per week |
+| `cwRoster_<id>` | Players: `first, last, sex, level, active, cell, email, avail[], notes`. `avail` has "Y", "N", "M", "A" or "" per week |
 | `cwWeeks_<id>` / `cwWeekLocs_<id>` | Week dates / "H", "A", "B" (bye) or "" per week |
 | `cwDraft_<id>` | The score sheet being filled in: players, `scores[9 matches][3 games][home, visitor]` (only the first 2 games are used) |
 | `cwArchive_<id>` | Saved matches, newest first, at most 50 |
