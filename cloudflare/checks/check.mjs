@@ -149,6 +149,22 @@ try {
 
   const [{ id: A }, { id: B }] = sample.teams;
 
+  await check("availability printing selects its landscape sheet", async () => {
+    await open(A);
+    await page.click('.tab[data-tab="roster"]');
+    await page.evaluate(() => { window.print = () => window.dispatchEvent(new Event("afterprint")); });
+    await page.click("#printAvailabilityBtn");
+    await page.emulateMedia({ media: "print" });
+    const printStyles = await page.evaluate(() => ({
+      availability: getComputedStyle(document.querySelector("#availabilityPrintSheet")).display,
+      score: getComputedStyle(document.querySelector("#printSheet")).display,
+      mode: document.body.classList.contains("availability-print-mode")
+    }));
+    assert.deepEqual(printStyles, { availability: "block", score: "none", mode: true });
+    assert.ok(await page.locator("#availabilityPrintTable tbody tr").count() > 0);
+    await page.emulateMedia({ media: "screen" });
+  });
+
   await check("adding a player and changing availability is saved", async () => {
     await open(A);
     await page.click('.tab[data-tab="roster"]');

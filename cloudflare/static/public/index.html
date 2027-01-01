@@ -2348,7 +2348,6 @@ if($("printAvailabilityBtn")){
     window.print();
   });
 }
-window.addEventListener("afterprint",()=>document.body.classList.remove("availability-print-mode"));
 
 $("exportBtn").addEventListener("click",()=>{
   readDetails(); updateCalculations();
