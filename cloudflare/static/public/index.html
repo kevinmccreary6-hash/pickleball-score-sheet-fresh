@@ -172,6 +172,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .legend-pill.yes{background:var(--green2);color:var(--green);border:1px solid #b8d8c8}
 .legend-pill.no{background:var(--red-bg);color:var(--red);border:1px solid #e7b8b5}
 .legend-pill.maybe{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border)}
+.legend-pill.na{background:#eef1f4;color:#59636d;border:1px solid #cbd2d8}
 .legend-pill.blank{background:#fff;color:var(--muted);border:1px solid var(--line)}
 .weeks-control{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}
 .weeks-control label{margin:0;font-size:12.5px;color:var(--green);white-space:nowrap}
@@ -210,12 +211,13 @@ table.avail-table tfoot td.player-col{background:#f3f8f5}
 .avail-btn.yes{background:var(--green2);color:var(--green);border-color:#2d8a64}
 .avail-btn.no{background:var(--red-bg);color:var(--red);border-color:#d26b64}
 .avail-btn.maybe{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-border)}
+.avail-btn.na{background:#eef1f4;color:#59636d;border-color:#b7c0c7}
 
 .avail-key{background:#eef5f1;border-top:2px solid var(--line)}
 table.avail-table td.avail-key{text-align:left;padding:8px 10px}
 .avail-key-in{position:sticky;left:10px;width:max-content;max-width:calc(100vw - 50px);display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:var(--green)}
 .sum-col{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;padding:8px 8px!important}
-.sum-y{color:var(--green)}.sum-n{color:var(--red)}.sum-m{color:var(--amber)}
+.sum-y{color:var(--green)}.sum-n{color:var(--red)}.sum-m{color:var(--amber)}.sum-a{color:#59636d}
 .notes-input{min-width:170px;min-height:38px;padding:6px 8px;font-size:13px;border-radius:7px}
 .empty-roster{padding:18px;text-align:center;color:var(--muted);font-size:14px}
 
@@ -297,6 +299,16 @@ table.saved-table tr:last-child td{border-bottom:0}
 
 /* Print Sheet Styles */
 .printmeta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:2px solid #155b43;padding-bottom:8px;margin-bottom:12px;font-size:13px}
+.availability-print-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:2px solid #155b43;padding-bottom:7px;margin-bottom:8px;font-size:12px}
+.availability-print-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9px}
+.availability-print-table th,.availability-print-table td{border:1px solid #777;padding:3px 2px;text-align:center;overflow:hidden}
+.availability-print-table th:first-child,.availability-print-table td:first-child{text-align:left;width:145px;padding:3px 5px}
+.availability-print-table th:last-child,.availability-print-table td:last-child{text-align:left;width:150px;padding:3px 5px}
+.availability-print-table th{background:#eef5f1;color:#155b43}
+.availability-print-table td.avail-print-yes{background:#edf6f1;color:#155b43;font-weight:800}
+.availability-print-table td.avail-print-no{background:#fff1ef;color:#b44b45;font-weight:800}
+.availability-print-table td.avail-print-maybe{background:#fff7dc;color:#8a5b00;font-weight:800}
+.availability-print-table td.avail-print-na{background:#eef1f4;color:#59636d;font-weight:800}
 .print-round{border:1px solid #999;border-radius:6px;margin:10px 0;overflow:hidden;page-break-inside:avoid}
 .print-round-head{background:#e9f3ee;padding:5px 10px;font-weight:700;font-size:12.5px;color:#155b43;border-bottom:1px solid #999}
 table.print-table{width:100%;border-collapse:collapse;font-size:11.5px}
@@ -401,10 +413,14 @@ table.print-table tr:last-child td{border-bottom:0}
 }
 @media print{
   @page{size:letter portrait;margin:0.35in}
+  @page availabilityPage{size:letter landscape;margin:0.35in}
   body{background:#fff;font:12px/1.3 Arial,sans-serif;color:#111}
-  header,.toolbar,.tabs,.note,footer,.screen-only,#hubPanel,#teamWorkspace,#modalBackdrop,#playerModalBackdrop,#homeHelp,#ideasBackdrop,.toast,.unsent-note{display:none!important}
+  header,.toolbar,.tabs,.note,footer,.screen-only,#hubPanel,#teamWorkspace,#modalBackdrop,#playerModalBackdrop,#homeHelp,#ideasBackdrop,.toast,.unsent-note,#availabilityPrintSheet{display:none!important}
   main{max-width:none;margin:0;padding:0}
   #printSheet{display:block!important;border:0;box-shadow:none;border-radius:0;padding:0;margin:0}
+  body.availability-print-mode{page:availabilityPage}
+  body.availability-print-mode #printSheet{display:none!important}
+  body.availability-print-mode #availabilityPrintSheet{display:block!important;page:availabilityPage;border:0;box-shadow:none;border-radius:0;padding:0;margin:0}
 }
 </style>
 </head>
@@ -539,6 +555,7 @@ table.print-table tr:last-child td{border-bottom:0}
           <div class="weeks-control" style="margin-left:0">
             <label for="numWeeksInput"># of weeks:</label>
             <input id="numWeeksInput" type="number" min="1" max="52" step="1" inputmode="numeric" value="12">
+            <button type="button" class="secondary small" id="printAvailabilityBtn">Print availability</button>
           </div>
         </div>
         <div class="player-table-wrap">
@@ -664,6 +681,15 @@ table.print-table tr:last-child td{border-bottom:0}
       <div class="sig"><div class="sigline"></div><label>Visitor Captain Signature</label></div>
     </div>
     <div class="print-date-bottom"><strong>Date:</strong> <span id="pDate"></span></div>
+  </section>
+  <section id="availabilityPrintSheet" class="sheet hidden">
+    <h2 style="margin:0 0 6px;color:#155b43">Cypress Woods Pickleball · Players Availability</h2>
+    <div class="availability-print-meta">
+      <div><strong>Team:</strong> <span id="availabilityPrintTeam"></span></div>
+      <div><strong>Season length:</strong> <span id="availabilityPrintWeeks"></span></div>
+      <div><strong>Printed:</strong> <span id="availabilityPrintDate"></span></div>
+    </div>
+    <table class="availability-print-table" id="availabilityPrintTable"></table>
   </section>
 
   <footer>Cypress Woods Pickleball Match Hub · Shared Cloud Edition<br><button type="button" class="foot-btn" id="addHomeBtn">Add to home screen</button><button type="button" class="foot-btn" id="ideasBtn">Share an idea</button><button type="button" class="foot-btn" id="cwChangePass">Change passcode</button><button type="button" class="foot-btn" id="cwSignOut">Sign out</button></footer>
@@ -1184,7 +1210,7 @@ const rotations = [
 const TEAMS_KEY = "cwPickleballTeams_v1";
 const IDEAS_KEY = "cwIdeas_v1";
 const DEFAULT_WEEKS = Array.from({length:12},(_,i)=>`W${i+1}`);
-const AVAIL_CYCLE = ["","Y","N","M"];
+const AVAIL_CYCLE = ["","Y","N","M","A"];
 const WEEK_LOC_CYCLE = ["","H","A","B"];
 const WEEK_LOC_LABELS = {"":"—","H":"Home","A":"Away","B":"Bye"};
 
@@ -1740,12 +1766,14 @@ function availClass(v){
   if(v==="Y") return "yes";
   if(v==="N") return "no";
   if(v==="M") return "maybe";
+  if(v==="A") return "na";
   return "";
 }
 function availLabel(v){
   if(v==="Y") return "Y";
   if(v==="N") return "N";
   if(v==="M") return "M";
+  if(v==="A") return "N/A";
   return "—";
 }
 function renderRoster(){
@@ -1838,6 +1866,7 @@ function renderRoster(){
     `<span class="legend-pill yes">Y Yes</span>` +
     `<span class="legend-pill no">N No</span>` +
     `<span class="legend-pill maybe">M Maybe</span>` +
+    `<span class="legend-pill na">A N/A</span>` +
     `</div></div></td></tr>`;
   const numWeeks = weekLabels.length;
   if($("numWeeksInput")) $("numWeeksInput").value = String(numWeeks);
@@ -1852,11 +1881,12 @@ function renderRoster(){
     const yCount = visibleAvail.filter(v=>v==="Y").length;
     const nCount = visibleAvail.filter(v=>v==="N").length;
     const mCount = visibleAvail.filter(v=>v==="M").length;
+    const aCount = visibleAvail.filter(v=>v==="A").length;
     const contactLine = [p.sex, p.cell ? formatPhone(p.cell) : "", p.email || ""].filter(Boolean).join(" · ");
     return `<tr>
       <td class="player-col player-name">${esc(fullName(p))}<span>${esc(contactLine)}</span></td>
-      ${visibleAvail.map((v,wIdx)=>`<td><button type="button" class="avail-btn ${availClass(v)}" data-p="${rIdx}" data-w="${wIdx}" aria-label="${esc(fullName(p))} ${esc(weekLabels[wIdx])}: ${{Y:"Yes",N:"No",M:"Maybe"}[v]||"not set"}">${availLabel(v)}</button></td>`).join("")}
-      <td class="sum-col"><span class="sum-y">${yCount}</span> / <span class="sum-n">${nCount}</span> / <span class="sum-m">${mCount}</span></td>
+      ${visibleAvail.map((v,wIdx)=>`<td><button type="button" class="avail-btn ${availClass(v)}" data-p="${rIdx}" data-w="${wIdx}" aria-label="${esc(fullName(p))} ${esc(weekLabels[wIdx])}: ${{Y:"Yes",N:"No",M:"Maybe",A:"N/A"}[v]||"not set"}">${availLabel(v)}</button></td>`).join("")}
+      <td class="sum-col"><span class="sum-y">${yCount}</span> / <span class="sum-n">${nCount}</span> / <span class="sum-m">${mCount}</span> / <span class="sum-a">${aCount}</span></td>
       <td><input type="text" class="notes-input" data-note-p="${rIdx}" value="${esc(p.notes||"")}" placeholder="Injury, travel..."></td>
       <td style="white-space:nowrap"><button type="button" class="secondary small" data-edit-p="${rIdx}">Edit</button> <button type="button" class="danger small" data-remove="${rIdx}">Remove</button></td>
     </tr>`;
@@ -2026,6 +2056,31 @@ function populatePrintSheet(){
       }).join("")}</tbody>
     </table>
   </div>`).join("");
+}
+
+function populateAvailabilityPrintSheet(){
+  const team = getActiveTeam();
+  $("availabilityPrintTeam").textContent = team?.name || "Team";
+  $("availabilityPrintWeeks").textContent = `${weekLabels.length} weeks`;
+  $("availabilityPrintDate").textContent = new Date().toLocaleDateString();
+
+  const visibleWeeks = weekLabels.slice();
+  const headerCells = visibleWeeks.map((label,wIdx)=>{
+    const loc = weekLocs[wIdx] || "";
+    return `<th>${esc(label)}<br>${esc(WEEK_LOC_LABELS[loc]||"—")}</th>`;
+  }).join("");
+  const rows = roster.map(p=>{
+    const available = p.avail.slice(0, visibleWeeks.length).map((v,wIdx)=>{
+      const label = availLabel(v);
+      const cls = v==="Y" ? "yes" : v==="N" ? "no" : v==="M" ? "maybe" : v==="A" ? "na" : "";
+      return `<td class="${cls ? `avail-print-${cls}` : ""}">${esc(label)}</td>`;
+    }).join("");
+    return `<tr><td>${esc(fullName(p))}</td>${available}<td>${esc(p.notes||"")}</td></tr>`;
+  }).join("");
+
+  $("availabilityPrintTable").innerHTML =
+    `<thead><tr><th>Player</th>${headerCells}<th>Notes</th></tr></thead>` +
+    `<tbody>${rows || `<tr><td colspan="${visibleWeeks.length+2}" style="text-align:center;padding:12px">No players added</td></tr>`}</tbody>`;
 }
 
 /* ---- Profile Tab ---- */
@@ -2284,8 +2339,15 @@ $("swapHomeAwayBtn").addEventListener("click",()=>{
   initFields(); renderRounds(); changed();
 });
 
-$("printBtn").addEventListener("click",()=>{ populatePrintSheet(); window.print(); });
-$("printBtn2").addEventListener("click",()=>{ populatePrintSheet(); window.print(); });
+$("printBtn").addEventListener("click",()=>{ document.body.classList.remove("availability-print-mode"); populatePrintSheet(); window.print(); });
+$("printBtn2").addEventListener("click",()=>{ document.body.classList.remove("availability-print-mode"); populatePrintSheet(); window.print(); });
+if($("printAvailabilityBtn")){
+  $("printAvailabilityBtn").addEventListener("click",()=>{
+    populateAvailabilityPrintSheet();
+    document.body.classList.add("availability-print-mode");
+    window.print();
+  });
+}
 
 $("exportBtn").addEventListener("click",()=>{
   readDetails(); updateCalculations();
