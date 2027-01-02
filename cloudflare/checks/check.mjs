@@ -152,7 +152,7 @@ try {
   await check("availability printing selects its landscape sheet", async () => {
     await open(A);
     await page.click('.tab[data-tab="roster"]');
-    await page.evaluate(() => { window.print = () => window.dispatchEvent(new Event("afterprint")); });
+    await page.evaluate(() => { window.print = () => {}; });
     await page.click("#printAvailabilityBtn");
     await page.emulateMedia({ media: "print" });
     const printStyles = await page.evaluate(() => ({
@@ -162,6 +162,9 @@ try {
     }));
     assert.deepEqual(printStyles, { availability: "block", score: "none", mode: true });
     assert.ok(await page.locator("#availabilityPrintTable tbody tr").count() > 0);
+    await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+    assert.equal(await page.locator("body").evaluate(el => el.classList.contains("availability-print-mode")), false);
+    assert.equal(await page.locator("#availabilityPrintSheet").evaluate(el => getComputedStyle(el).display), "none");
     await page.emulateMedia({ media: "screen" });
   });
 
@@ -186,6 +189,16 @@ try {
   await check("scores add up, and a saved match is kept", async () => {
     await open(A);
     await page.click('.tab[data-tab="scores"]');
+    assert.equal(await page.textContent("#scoreStatusText"), "");
+    assert.equal(await page.locator("#scoreStatusBox").evaluate(el => el.classList.contains("error")), false);
+    await page.evaluate(() => { window.print = () => window.dispatchEvent(new Event("afterprint")); });
+    await page.click("#printBtn");
+    assert.equal(await page.textContent("#pScoreStatusText"), "");
+    assert.equal(await page.locator("#pScoreStatusBox").evaluate(el => el.classList.contains("error")), false);
+    assert.equal(await page.locator("#pCheck").evaluate(el => el.classList.contains("bad")), false);
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await page.locator("#printSheet").evaluate(el => getComputedStyle(el).display), "none");
+    await page.emulateMedia({ media: "screen" });
     for (let m = 0; m < 9; m++) for (let g = 0; g < 2; g++) {
       await page.fill(`#rounds input[data-match="${m}"][data-game="${g}"][data-side="0"]`, g ? "7" : "11");
       await page.fill(`#rounds input[data-match="${m}"][data-game="${g}"][data-side="1"]`, g ? "11" : "4");
