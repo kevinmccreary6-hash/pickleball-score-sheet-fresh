@@ -412,14 +412,16 @@ table.print-table tr:last-child td{border-bottom:0}
   .saved-actions{gap:12px}
 }
 @media print{
-  @page{size:letter portrait;margin:0.35in}
-  @page availabilityPage{size:letter landscape;margin:0.35in}
   body{background:#fff;font:12px/1.3 Arial,sans-serif;color:#111}
-  header,.toolbar,.tabs,.note,footer,.screen-only,#hubPanel,#teamWorkspace,#modalBackdrop,#playerModalBackdrop,#homeHelp,#ideasBackdrop,.toast,.unsent-note,#availabilityPrintSheet{display:none!important}
-  main{max-width:none;margin:0;padding:0}
-  #printSheet{display:block!important;border:0;box-shadow:none;border-radius:0;padding:0;margin:0}
+  @page scorePrintPage{size:letter portrait;margin:0.35in}
+  @page availabilityPage{size:letter landscape;margin:0.35in}
+  body.score-print-mode{page:scorePrintPage}
+  body.score-print-mode header,body.score-print-mode .toolbar,body.score-print-mode .tabs,body.score-print-mode .note,body.score-print-mode footer,body.score-print-mode .screen-only,body.score-print-mode #hubPanel,body.score-print-mode #teamWorkspace,body.score-print-mode #modalBackdrop,body.score-print-mode #playerModalBackdrop,body.score-print-mode #homeHelp,body.score-print-mode #ideasBackdrop,body.score-print-mode .toast,body.score-print-mode .unsent-note,body.score-print-mode #availabilityPrintSheet{display:none!important}
+  body.score-print-mode main{max-width:none;margin:0;padding:0}
+  body.score-print-mode #printSheet{display:block!important;border:0;box-shadow:none;border-radius:0;padding:0;margin:0}
   body.availability-print-mode{page:availabilityPage}
-  body.availability-print-mode #printSheet{display:none!important}
+  body.availability-print-mode header,body.availability-print-mode .toolbar,body.availability-print-mode .tabs,body.availability-print-mode .note,body.availability-print-mode footer,body.availability-print-mode .screen-only,body.availability-print-mode #hubPanel,body.availability-print-mode #teamWorkspace,body.availability-print-mode #modalBackdrop,body.availability-print-mode #playerModalBackdrop,body.availability-print-mode #homeHelp,body.availability-print-mode #ideasBackdrop,body.availability-print-mode .toast,body.availability-print-mode .unsent-note,body.availability-print-mode #printSheet{display:none!important}
+  body.availability-print-mode main{max-width:none;margin:0;padding:0}
   body.availability-print-mode #availabilityPrintSheet{display:block!important;page:availabilityPage;border:0;box-shadow:none;border-radius:0;padding:0;margin:0}
 }
 </style>
@@ -1719,8 +1721,8 @@ function renderRounds(){
 function applyStatusBox(boxEl,textEl,combined){
   const isOk = combined === 18;
   boxEl.classList.toggle("ok",isOk);
-  boxEl.classList.toggle("error",!isOk);
-  textEl.textContent = isOk ? "OK" : "ERROR";
+  boxEl.classList.toggle("error",combined>0 && !isOk);
+  textEl.textContent = isOk ? "OK" : combined===0 ? "" : "ERROR";
 }
 function updateCalculations(){
   let ht=0,at=0;
@@ -2035,7 +2037,7 @@ function populatePrintSheet(){
   $("pScore").textContent = `${t.homePoints} – ${t.visitingPoints}`;
   applyStatusBox($("pScoreStatusBox"), $("pScoreStatusText"), t.combined);
   $("pCheck").textContent = `Check: ${t.combined} of 18 points awarded · ${t.entered} of 36 scores entered.`;
-  $("pCheck").className = "check " + (t.combined===18 ? "good" : "bad");
+  $("pCheck").className = "check " + (t.combined===18 ? "good" : t.entered===0 ? "" : "bad");
 
   let n = 0;
   $("printRounds").innerHTML = rotations.map((round,r)=>`<div class="print-round">
@@ -2339,13 +2341,18 @@ $("swapHomeAwayBtn").addEventListener("click",()=>{
   initFields(); renderRounds(); changed();
 });
 
-$("printBtn").addEventListener("click",()=>{ document.body.classList.remove("availability-print-mode"); populatePrintSheet(); window.print(); });
-$("printBtn2").addEventListener("click",()=>{ document.body.classList.remove("availability-print-mode"); populatePrintSheet(); window.print(); });
+function printWithMode(mode){
+  document.body.classList.remove("score-print-mode","availability-print-mode");
+  document.body.classList.add(mode);
+  window.addEventListener("afterprint",()=>document.body.classList.remove(mode),{once:true});
+  window.print();
+}
+$("printBtn").addEventListener("click",()=>{ populatePrintSheet(); printWithMode("score-print-mode"); });
+$("printBtn2").addEventListener("click",()=>{ populatePrintSheet(); printWithMode("score-print-mode"); });
 if($("printAvailabilityBtn")){
   $("printAvailabilityBtn").addEventListener("click",()=>{
     populateAvailabilityPrintSheet();
-    document.body.classList.add("availability-print-mode");
-    window.print();
+    printWithMode("availability-print-mode");
   });
 }
 
